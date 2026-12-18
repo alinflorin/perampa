@@ -1,6 +1,6 @@
 # Reusable workflow: build the image natively per architecture (in parallel), push each by digest and merge the digests
 # into one multi-arch manifest on GHCR. Pull requests build and test only; nothing is pushed.
-# The unit tests run inside the Docker build (stage test-report exports the JUnit XML; the build fails on failing tests).
+# The unit tests run inside the Docker build, on pull requests only (stage test-report exports the JUnit XML; the build fails on failing tests).
 name: Docker service (reusable)
 
 on:
@@ -72,10 +72,11 @@ jobs:
         with:
           images: ${{ steps.prep.outputs.image }}
 
+      # Unit tests run only on pull requests (RUN_TESTS below); pushes to main and tags skip them.
       # The Dockerfile runs its unit tests in a stage that never fails, so the JUnit reports are exported (and shown)
       # even when tests fail; the image build below then fails. Once, on amd64; the layers are reused by the build.
       - name: Unit tests (export the JUnit reports)
-        if: matrix.platform == 'linux/amd64'
+        if: github.event_name == 'pull_request' && matrix.platform == 'linux/amd64'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ inputs.context }}
@@ -85,7 +86,7 @@ jobs:
           cache-from: type=gha,scope=${{ inputs.service }}-${{ steps.prep.outputs.pair }}
 
       - name: Unit tests (report)
-        if: ${{ !cancelled() && matrix.platform == 'linux/amd64' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.platform == 'linux/amd64' }}
         uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         with:
           name: Unit tests (${{ inputs.service }})
@@ -98,7 +99,7 @@ jobs:
           fail-on-empty: false
 
       - name: Unit tests (keep the JUnit files)
-        if: ${{ !cancelled() && matrix.platform == 'linux/amd64' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.platform == 'linux/amd64' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-${{ inputs.service }}
@@ -114,6 +115,7 @@ jobs:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           platforms: ${{ matrix.platform }}
+          build-args: RUN_TESTS=${{ github.event_name == 'pull_request' }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ steps.prep.outputs.image }},push-by-digest=true,name-canonical=true,push=${{ env.PUSH }}
           cache-from: type=gha,scope=${{ inputs.service }}-${{ steps.prep.outputs.pair }}

@@ -7,6 +7,8 @@
 #                --output type=local,dest=<dir>). Never fails, even when tests fail.
 #   runtime      (default) the image. The build fails here when any unit test failed.
 #
+# Build arg RUN_TESTS (default true): CI passes false everywhere except pull requests, so tests run once, on the PR.
+#
 # Stage graph:
 #   landing-deps -> landing-test  (vitest, never fails itself, records the exit code)
 #                -> landing-build (vite build + prerender)
@@ -21,12 +23,16 @@ COPY landing/package.json landing/package-lock.json ./
 RUN npm ci
 
 FROM landing-deps AS landing-test
+# RUN_TESTS=false (pushes to main and tags in CI; the tests already ran on the pull request) skips the tests and records success.
+ARG RUN_TESTS=true
 COPY landing/ ./
 # A failing test does not fail this step: it writes the JUnit report and the exit code, so CI can export the report
 # (target test-report) even when tests fail. The release-build stage fails the image on a non-zero exit code.
 RUN mkdir -p /reports; \
-    npm test -- --run --reporter=default --reporter=junit --outputFile.junit=/reports/junit-landing.xml; \
-    echo $? > /reports/landing-exit-code; \
+    if [ "$RUN_TESTS" = true ]; then \
+        npm test -- --run --reporter=default --reporter=junit --outputFile.junit=/reports/junit-landing.xml; \
+        echo $? > /reports/landing-exit-code; \
+    else echo 0 > /reports/landing-exit-code; fi; \
     true
 
 FROM landing-deps AS landing-build
@@ -73,13 +79,16 @@ COPY . .
 RUN touch src/main.rs
 
 FROM rust-src AS tests
+ARG RUN_TESTS=true
 # Failing tests do not fail this step (see landing-test). JUnit output comes from a nextest profile defined inline.
 RUN printf '[profile.ci.junit]\npath = "junit.xml"\n' > /nextest-ci.toml \
     && mkdir -p /reports
-RUN cargo nextest run --release --locked --no-fail-fast --no-tests=pass \
-        --config-file /nextest-ci.toml --profile ci; \
-    echo $? > /reports/rust-exit-code; \
-    cp target/nextest/ci/junit.xml /reports/junit-rust.xml || true; \
+RUN if [ "$RUN_TESTS" = true ]; then \
+        cargo nextest run --release --locked --no-fail-fast --no-tests=pass \
+            --config-file /nextest-ci.toml --profile ci; \
+        echo $? > /reports/rust-exit-code; \
+        cp target/nextest/ci/junit.xml /reports/junit-rust.xml || true; \
+    else echo 0 > /reports/rust-exit-code; fi; \
     true
 COPY --from=landing-test /reports/ /reports/
 
