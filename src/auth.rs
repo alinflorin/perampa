@@ -156,7 +156,9 @@ impl Authenticator {
         let kid = header.kid.clone().ok_or_else(|| bad("token has no key id"))?;
         let key = self.find_key(&kid).await.map_err(|e| AuthError::Unauthorized(e.to_string()))?;
         let mut validation = Validation::new(header.alg);
-        validation.set_issuer(&[self.issuer.as_str()]);
+        // Rauthy puts the issuer in tokens with a trailing slash; accept both spellings.
+        let with_slash = format!("{}/", self.issuer);
+        validation.set_issuer(&[self.issuer.as_str(), with_slash.as_str()]);
         validation.validate_aud = false;
         let data = decode::<Claims>(token, &key, &validation).map_err(|e| AuthError::Unauthorized(format!("invalid token: {e}")))?;
         let c = data.claims;

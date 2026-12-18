@@ -69,7 +69,8 @@ async fn llms(State(st): State<AppState>) -> Response {
 async fn protected_resource(State(st): State<AppState>) -> Json<serde_json::Value> {
     Json(json!({
         "resource": st.config.base_url,
-        "authorization_servers": [st.config.oidc_issuer],
+        // Rauthy publishes its issuer with a trailing slash; clients compare it literally (RFC 8414 section 3.3).
+        "authorization_servers": [format!("{}/", st.config.oidc_issuer)],
         "bearer_methods_supported": ["header"],
         "resource_name": "perampa"
     }))
