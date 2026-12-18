@@ -49,6 +49,13 @@ impl Elicit for McpElicit {
     }
 }
 
+/// Input schema of `execute` without the `$schema` keyword: Gemini rejects tool schemas that contain it.
+fn execute_schema() -> std::sync::Arc<rmcp::model::JsonObject> {
+    let mut schema = (*rmcp::handler::server::common::schema_for_input::<ExecuteParams>().expect("execute schema")).clone();
+    schema.remove("$schema");
+    std::sync::Arc::new(schema)
+}
+
 #[tool_router]
 impl Perampa {
     pub fn new(st: AppState) -> Self {
@@ -60,7 +67,7 @@ impl Perampa {
         Ok(CallToolResult::success(vec![Content::text(cli::instructions())]))
     }
 
-    #[tool(description = "Runs one perampa CLI command (customers, cars, repair quotes, services, PDFs). Read the reference with `read_instructions` first. Example: services list")]
+    #[tool(input_schema = execute_schema(), description = "Runs one perampa CLI command (customers, cars, repair quotes, services, PDFs). Read the reference with `read_instructions` first. Example: services list")]
     async fn execute(&self, Parameters(params): Parameters<ExecuteParams>, ctx: RequestContext<RoleServer>) -> Result<CallToolResult, ErrorData> {
         let identity = ctx.extensions.get::<http::request::Parts>().and_then(|p| p.extensions.get::<Identity>()).cloned();
         let Some(identity) = identity else {
@@ -71,6 +78,21 @@ impl Perampa {
         match cli::execute(&cctx, &params.command).await {
             Ok(text) => Ok(CallToolResult::success(vec![Content::text(text)])),
             Err(msg) => Ok(CallToolResult::error(vec![Content::text(msg)])),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tool_schemas_have_no_dollar_schema_keyword() {
+        let tools = Perampa::tool_router().list_all();
+        assert_eq!(tools.len(), 2);
+        for t in tools {
+            assert!(!t.input_schema.contains_key("$schema"), "{} has $schema", t.name);
+            assert_eq!(t.input_schema.get("type").and_then(|v| v.as_str()), Some("object"));
         }
     }
 }
