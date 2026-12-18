@@ -73,6 +73,10 @@ rauthy:
     github:
       clientId: ""
       clientSecret: ""
+    # Sign in with Microsoft (Entra ID app registration, supported accounts: any org directory + personal accounts).
+    microsoft:
+      clientId: ""
+      clientSecret: ""
   # Small volume for Hiqlite (Rauthy's internal cache and Raft state; the data itself is in PostgreSQL).
   persistence:
     enabled: true
