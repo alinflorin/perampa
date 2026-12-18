@@ -55,7 +55,7 @@ impl Perampa {
         Self { st }
     }
 
-    #[tool(description = "Returns the usage notes and the full command reference of the perampa CLI. Call this first, once per conversation, before using `execute`.")]
+    #[tool(description = "Returns the usage notes and the full command reference of the perampa CLI. Call this first, once per conversation, before using `execute`. perampa manages a car repair shop: customers, cars and repair quotes (devize).")]
     async fn read_instructions(&self) -> Result<CallToolResult, ErrorData> {
         Ok(CallToolResult::success(vec![Content::text(cli::instructions())]))
     }
@@ -80,6 +80,6 @@ impl ServerHandler for Perampa {
     fn get_info(&self) -> ServerInfo {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("perampa", env!("CARGO_PKG_VERSION")))
-            .with_instructions("perampa manages a car repair shop: customers, cars and repair quotes (devize). Call the read_instructions tool first, then use the execute tool with the commands it describes. Prices are without VAT.")
+            .with_instructions("perampa manages a car repair shop: customers, cars and repair quotes (devize). Call the read_instructions tool first, then use the execute tool with the commands it describes.")
     }
 }
