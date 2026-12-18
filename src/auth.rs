@@ -186,11 +186,11 @@ pub async fn require_auth(State(st): State<crate::app::AppState>, mut req: Reque
             next.run(req).await
         }
         Err(AuthError::Unauthorized(m)) => {
-            tracing::warn!(reason = %m, token = %token, "token rejected");
+            tracing::warn!(reason = %m, "token rejected");
             unauthorized(&m)
         }
         Err(AuthError::Forbidden(m)) => {
-            tracing::warn!(reason = %m, token = %token, "token forbidden");
+            tracing::warn!(reason = %m, "token forbidden");
             (StatusCode::FORBIDDEN, m).into_response()
         }
     }
