@@ -47,43 +47,69 @@ spec:
           command: [sh, -ec]
           args:
             - |
+              log() { echo "$(date -u +%H:%M:%S) $*"; }
+
+              log "Rauthy social providers reconcile: started"
               apk add --no-cache curl jq > /dev/null
+              log "tools installed: $(curl --version | head -1 | cut -d' ' -f1-2), $(jq --version)"
+
               BASE=http://rauthy:8080/auth/v1
               i=0
-              until curl -fsS "$BASE/health" > /dev/null; do
-                i=$((i + 1)); [ "$i" -lt 60 ] || { echo "Rauthy is not healthy"; exit 1; }
+              until curl -fsS "$BASE/health" > /dev/null 2>&1; do
+                i=$((i + 1))
+                [ "$i" -lt 60 ] || { log "ERROR: Rauthy is not healthy at $BASE/health after $i attempts"; exit 1; }
+                log "waiting for Rauthy at $BASE/health (attempt $i/60)"
                 sleep 3
               done
-              AUTH="Authorization: API-Key perampa-bootstrap\$$API_KEY_SECRET"
+              log "Rauthy is healthy at $BASE"
+
+              # The key format is "<name>$<secret>". The "$" goes through a variable: "\$$VAR" loses the secret in busybox sh.
+              D='$'
+              AUTH="Authorization: API-Key perampa-bootstrap${D}${API_KEY_SECRET}"
+              log "authenticating with API key 'perampa-bootstrap' (secret length ${#API_KEY_SECRET})"
 
               # Current providers (full config, needs the API key).
               CODE="$(curl -sS -o /tmp/providers -w '%{http_code}' -X POST -H "$AUTH" "$BASE/providers")"
+              log "POST $BASE/providers (list) -> HTTP $CODE"
               case "$CODE" in
-                2*) ;;
-                401|403) echo "WARNING: Rauthy rejected the bootstrap API key (HTTP $CODE): the Rauthy database predates it. Add the providers in the Rauthy admin UI or reset the Rauthy data."; exit 0 ;;
-                *) echo "Listing providers failed (HTTP $CODE)"; cat /tmp/providers; exit 1 ;;
+                2*) log "Rauthy has $(jq 'length' /tmp/providers) provider(s): $(jq -r '[.[].name] | join(", ")' /tmp/providers)" ;;
+                401|403)
+                  log "WARNING: Rauthy rejected the bootstrap API key (HTTP $CODE): $(cat /tmp/providers)"
+                  log "WARNING: the key is only created on an empty Rauthy database. Add the providers in the Rauthy admin UI or reset the Rauthy data. Nothing was changed."
+                  exit 0 ;;
+                *) log "ERROR: listing providers failed (HTTP $CODE): $(cat /tmp/providers)"; exit 1 ;;
               esac
 
               # reconcile <name> <desired provider JSON>: create when missing, update when different, else nothing.
               reconcile() {
                 name="$1"; desired="$2"
-                current="$(jq -c --arg n "$name" '[.[] | select(.name == $n)][0] // empty' /tmp/providers)"
+                log "[$name] desired: $(echo "$desired" | jq -c 'del(.client_secret) | .client_id |= (.[0:12] + "...")')"
+                # Rauthy stores the scope URL-encoded ("openid+profile+email"): normalize before comparing.
+                current="$(jq -c --arg n "$name" '[.[] | select(.name == $n)][0] // empty | .scope |= gsub("\\+"; " ")' /tmp/providers)"
                 if [ -z "$current" ]; then
-                  method=POST; url="$BASE/providers/create"; echo "$name: missing, creating it"
+                  method=POST; url="$BASE/providers/create"
+                  log "[$name] not found in Rauthy: creating it"
                 else
-                  # Compare every desired field (the secret only when Rauthy returns it).
-                  if jq -n -e --argjson d "$desired" --argjson a "$current" \
-                       'all($d | keys[]; . as $k | ($k == "client_secret" and $a[$k] == null) or $d[$k] == $a[$k])' > /dev/null; then
-                    echo "$name: up to date, nothing to do"; return 0
+                  id="$(echo "$current" | jq -r .id)"
+                  # Fields that differ (the secret only when Rauthy returns it).
+                  diff="$(jq -n -r --argjson d "$desired" --argjson a "$current" \
+                    '[$d | keys[] | . as $k | select(($k == "client_secret" and $a[$k] == null) | not) | select($d[$k] != $a[$k])] | join(", ")')"
+                  if [ -z "$diff" ]; then
+                    log "[$name] found (id $id), identical to the chart values: nothing to do"
+                    [ "$(echo "$current" | jq -r .client_secret)" = null ] && log "[$name] note: Rauthy does not return the client secret, so a secret-only change cannot be detected"
+                    return 0
                   fi
-                  method=PUT; url="$BASE/providers/$(echo "$current" | jq -r .id)"; echo "$name: differs, updating it"
+                  method=PUT; url="$BASE/providers/$id"
+                  log "[$name] found (id $id), differs in: $diff - updating it"
                 fi
                 code="$(curl -sS -o /tmp/out -w '%{http_code}' -X "$method" -H "$AUTH" -H 'Content-Type: application/json' -d "$desired" "$url")"
+                log "[$name] $method $url -> HTTP $code"
                 case "$code" in
-                  2*) echo "$name: configured ($method, HTTP $code)" ;;
-                  *) echo "$name: failed (HTTP $code)"; cat /tmp/out; return 1 ;;
+                  2*) log "[$name] done (id $(jq -r '.id // empty' /tmp/out 2>/dev/null || true)${id:-})" ;;
+                  *) log "[$name] ERROR: $(cat /tmp/out)"; return 1 ;;
                 esac
               }
+
               status=0
               {{- if $google }}
 
@@ -99,6 +125,8 @@ spec:
                 client_id: $id, client_secret: $secret, scope: "openid profile email"
               }')" || status=1
               {{- end }}
+
+              if [ "$status" -eq 0 ]; then log "Rauthy social providers reconcile: finished OK"; else log "Rauthy social providers reconcile: FINISHED WITH ERRORS"; fi
               exit $status
           {{- with $sp.resources }}
           resources: {{- toYaml . | nindent 12 }}
