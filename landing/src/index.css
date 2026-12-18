@@ -67,9 +67,14 @@
     color: var(--foreground);
     -webkit-text-size-adjust: 100%;
   }
+  html {
+    min-height: 100%;
+    overflow-x: clip;
+  }
   body {
     margin: 0;
     min-height: 100dvh;
+    background: var(--background);
     font-feature-settings: 'ss01', 'kern';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -86,7 +91,8 @@
 
 .backdrop {
   position: fixed;
-  inset: 0;
+  /* Larger than the viewport: the drift animation moves it by a few percent and must never reveal the edges. */
+  inset: -12%;
   z-index: -1;
   pointer-events: none;
   background:

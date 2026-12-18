@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer'
 import { LandingPage } from '@/components/LandingPage'
 import { LegalPage } from '@/components/LegalPage'
 import { TopBar } from '@/components/TopBar'
+import { useLanguage } from '@/i18n'
 
 export type Page = 'home' | 'terms' | 'privacy'
 
@@ -16,17 +17,17 @@ export function resolvePage(pathname: string): Page {
 }
 
 export default function App({ path }: { path?: string }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const language = useLanguage()
   const page = resolvePage(path ?? window.location.pathname)
 
   useEffect(() => {
-    const lng = i18n.resolvedLanguage === 'en' ? 'en' : 'ro'
-    document.documentElement.lang = lng
+    document.documentElement.lang = language
     document.title = page === 'home' ? t('meta.title') : `${t(`${page}.title`)} – perampa`
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', t('meta.description'))
-  }, [page, t, i18n.resolvedLanguage])
+  }, [page, t, language])
 
   return (
     <div className="relative flex min-h-dvh flex-col">

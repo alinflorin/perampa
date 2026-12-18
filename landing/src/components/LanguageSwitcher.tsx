@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Segmented } from '@/components/Segmented'
-import { LANGUAGES, currentLanguage, type Language } from '@/i18n'
+import { LANGUAGES, useLanguage, type Language } from '@/i18n'
 
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
+  const language = useLanguage()
   return (
     <Segmented<Language>
       label={t('nav.language')}
-      value={currentLanguage()}
+      value={language}
       onChange={(lng) => void i18n.changeLanguage(lng)}
       options={LANGUAGES.map((value) => ({
         value,

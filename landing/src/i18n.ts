@@ -1,4 +1,5 @@
 import i18n from 'i18next'
+import { useSyncExternalStore } from 'react'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 import en from '../public/locales/en/translation.json'
@@ -29,6 +30,19 @@ void instance.init({
 
 export function currentLanguage(): Language {
   return i18n.resolvedLanguage === 'en' ? 'en' : 'ro'
+}
+
+function subscribe(onChange: () => void) {
+  i18n.on('languageChanged', onChange)
+  return () => i18n.off('languageChanged', onChange)
+}
+
+/**
+ * Reactive current language. Reading `i18n.resolvedLanguage` during render is not enough: the i18n instance is a
+ * stable object, so React Compiler would memoize the result and the UI would never follow a language change.
+ */
+export function useLanguage(): Language {
+  return useSyncExternalStore(subscribe, currentLanguage, () => 'ro')
 }
 
 export default i18n
