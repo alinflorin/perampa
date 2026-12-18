@@ -11,7 +11,7 @@ imagePullSecrets: []
 
 global:
   # Public host of the environment: the app, the landing page and Rauthy (under /auth) all live here.
-  domain: perampa.127.0.0.1.nip.io
+  domain: perampa-local.alin.qoffice.ro
 
 # --- The perampa server (Rust MCP server + landing page) -----------------------------------------------------------
 app:
@@ -27,7 +27,7 @@ app:
   logLevel: info
   readOnlyRootFilesystem: true
   # In-cluster JWKS endpoint of Rauthy (OIDC_JWKS_URL). Lets the server fetch signing keys without going through the
-  # public host (local dev: the pod resolves the nip.io host to itself and does not trust the dev CA). The token
+  # public host (local dev: the pod resolves the public host to 127.0.0.1, i.e. to itself and does not trust the dev CA). The token
   # issuer is still OIDC_ISSUER (the public URL). Set to "" to disable.
   jwksUrl: "http://rauthy:8080/auth/v1/oidc/certs"
   extraEnv: []
@@ -40,9 +40,9 @@ app:
 # --- Rauthy (OIDC provider) with a Mailpit sidecar -----------------------------------------------------------------
 rauthy:
   enabled: true
-  # Rauthy's own limit on dynamic client registration (DCR), per client IP, in seconds. AI vendors register from shared
-  # IPs, so keep it low. The 429 "You may try again at: <epoch>" comes from this limiter.
-  dynClientRateLimitSec: 5
+  # Rauthy's own rate limit between two dynamic client registrations (DCR), as a duration (Rauthy default: 1h). AI vendors
+  # register from shared IPs, so keep it low. The 429 "You may try again at: <epoch>" comes from this limiter.
+  dynClientRateLimit: 5s
   image:
     repository: ghcr.io/sebadob/rauthy
     tag: "0.38.4"
@@ -54,6 +54,17 @@ rauthy:
     # Optional fixed password (local development only, set it in the git-ignored chart/values-local.yaml). Empty = generated
     # by Helm. Only used when the Rauthy database is empty (first start); it does not change an existing admin.
     password: ""
+  # Social login (Rauthy upstream auth providers). When a provider has its credentials set, a post-install/upgrade Job
+  # (templates/rauthy-social-providers-job.yaml) makes sure it exists in Rauthy and matches these values: it creates it, or
+  # updates it when it differs; otherwise it does nothing. Empty credentials = provider not managed. stg and prd:
+  # placeholders in values-<env>.yaml filled from GitHub secrets at deploy time. Local: values-local.yaml.
+  # Use one OAuth client per environment; its redirect URI is https://<host>/auth/v1/providers/callback.
+  socialProviders:
+    image: alpine:3.22
+    resources: {}
+    google:
+      clientId: ""
+      clientSecret: ""
   # Small volume for Hiqlite (Rauthy's internal cache and Raft state; the data itself is in PostgreSQL).
   persistence:
     enabled: true

@@ -6,7 +6,7 @@
 allow_k8s_contexts('docker-desktop')
 
 NAMESPACE = 'perampa'
-HOST = 'perampa.127.0.0.1.nip.io'
+HOST = 'perampa-local.alin.qoffice.ro'
 
 helm_values = ['chart/values-local.yaml'] if os.path.exists('chart/values-local.yaml') else []
 values_args = ' '.join(['-f ' + v for v in helm_values])

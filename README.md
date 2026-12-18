@@ -19,6 +19,21 @@ An MCP server that helps car repair shop owners (Romania first) manage customers
 - **Quotes:** customer, car, odometer at issue time, parts and labour lines with units (pieces, hours, litres, grams, ...), discounts per line and total, prices stored without VAT, no statuses. No invoices: use another tool such as SmartBill.
 - **Lists** (users, customers, cars, quotes, catalog) support filtering, sorting, search and pagination.
 
+## Local development
+
+Runs on the Docker Desktop Kubernetes cluster with Tilt.
+
+1. Run `scripts/setup-local-cluster.sh` once (cert-manager, Traefik, a self-signed `root-ca` issuer; the dev CA is exported to `.local/ca/` and trusted on macOS).
+2. Map the local host to your machine in `/etc/hosts` (the public DNS record of this name does not point to localhost):
+
+   ```
+   127.0.0.1 perampa-local.alin.qoffice.ro
+   ```
+
+   On macOS: `echo "127.0.0.1 perampa-local.alin.qoffice.ro" | sudo tee -a /etc/hosts`, then `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`.
+3. Optional: create `chart/values-local.yaml` (git-ignored) for local secrets, for example a fixed Rauthy admin email and password under `rauthy.admin`.
+4. Run `tilt up` and open https://perampa-local.alin.qoffice.ro.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

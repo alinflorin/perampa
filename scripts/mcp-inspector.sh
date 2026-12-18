@@ -17,7 +17,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-URL="${PERAMPA_URL:-https://perampa.127.0.0.1.nip.io}"
+URL="${PERAMPA_URL:-https://perampa-local.alin.qoffice.ro}"
 URL="${URL%/}"
 CA="$ROOT/.local/ca/perampa-dev-root-ca.crt"
 DIR="$ROOT/.local/mcp-inspector"
@@ -39,7 +39,7 @@ JSON
 
 if [ -f "$CA" ]; then
   export NODE_EXTRA_CA_CERTS="$CA"
-elif [ "${URL#https://perampa.127.0.0.1.nip.io}" != "$URL" ]; then
+elif [ "${URL#https://perampa-local.alin.qoffice.ro}" != "$URL" ]; then
   echo "Dev CA not found at $CA: run scripts/setup-local-cluster.sh first, or the Inspector will not trust the local HTTPS certificate." >&2
 fi
 

@@ -145,5 +145,5 @@ Done. Local cluster is ready:
   - dev CA certificate: $CA_FILE (git-ignored)
 
 Next: 'tilt up' at the repository root.
-App URL: https://perampa.127.0.0.1.nip.io
+App URL: https://perampa-local.alin.qoffice.ro
 EOF

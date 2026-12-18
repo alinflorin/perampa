@@ -1,0 +1,106 @@
+{{- $sp := .Values.rauthy.socialProviders }}
+{{- $google := and $sp.google.clientId $sp.google.clientSecret }}
+{{- if and .Values.rauthy.enabled $google }}
+{{- /*
+Reconciles the upstream auth providers ("social login") in Rauthy through its API (Rauthy cannot take upstream providers
+from its config file). Runs after every install and upgrade but only writes when a provider is missing or differs from the
+chart values; otherwise it changes nothing. Providers are matched by name; providers added by hand in the admin UI under
+other names are never touched. Authenticated with the bootstrap API key (group AuthProviders), which Rauthy creates only
+when its database is empty: on an older database the key does not exist, the Job warns and exits 0 (add the providers
+once in the Rauthy admin UI, or reset the Rauthy data).
+
+To add a provider: add its credentials to values (rauthy.socialProviders.<name>), to the Secret in secrets.yaml, to the
+env of this Job, and one "reconcile" call below with its JSON.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rauthy-social-providers
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rauthy-social-providers
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        {{- include "perampa.selectorLabels" (dict "ctx" . "component" "rauthy-social-providers") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: providers
+          image: {{ $sp.image | quote }}
+          env:
+            - name: API_KEY_SECRET
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: RAUTHY_BOOTSTRAP_API_KEY_SECRET}}
+            {{- if $google }}
+            - name: GOOGLE_CLIENT_ID
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: GOOGLE_CLIENT_ID}}
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: GOOGLE_CLIENT_SECRET}}
+            {{- end }}
+          command: [sh, -ec]
+          args:
+            - |
+              apk add --no-cache curl jq > /dev/null
+              BASE=http://rauthy:8080/auth/v1
+              i=0
+              until curl -fsS "$BASE/health" > /dev/null; do
+                i=$((i + 1)); [ "$i" -lt 60 ] || { echo "Rauthy is not healthy"; exit 1; }
+                sleep 3
+              done
+              AUTH="Authorization: API-Key perampa-bootstrap\$$API_KEY_SECRET"
+
+              # Current providers (full config, needs the API key).
+              CODE="$(curl -sS -o /tmp/providers -w '%{http_code}' -X POST -H "$AUTH" "$BASE/providers")"
+              case "$CODE" in
+                2*) ;;
+                401|403) echo "WARNING: Rauthy rejected the bootstrap API key (HTTP $CODE): the Rauthy database predates it. Add the providers in the Rauthy admin UI or reset the Rauthy data."; exit 0 ;;
+                *) echo "Listing providers failed (HTTP $CODE)"; cat /tmp/providers; exit 1 ;;
+              esac
+
+              # reconcile <name> <desired provider JSON>: create when missing, update when different, else nothing.
+              reconcile() {
+                name="$1"; desired="$2"
+                current="$(jq -c --arg n "$name" '[.[] | select(.name == $n)][0] // empty' /tmp/providers)"
+                if [ -z "$current" ]; then
+                  method=POST; url="$BASE/providers/create"; echo "$name: missing, creating it"
+                else
+                  # Compare every desired field (the secret only when Rauthy returns it).
+                  if jq -n -e --argjson d "$desired" --argjson a "$current" \
+                       'all($d | keys[]; . as $k | ($k == "client_secret" and $a[$k] == null) or $d[$k] == $a[$k])' > /dev/null; then
+                    echo "$name: up to date, nothing to do"; return 0
+                  fi
+                  method=PUT; url="$BASE/providers/$(echo "$current" | jq -r .id)"; echo "$name: differs, updating it"
+                fi
+                code="$(curl -sS -o /tmp/out -w '%{http_code}' -X "$method" -H "$AUTH" -H 'Content-Type: application/json' -d "$desired" "$url")"
+                case "$code" in
+                  2*) echo "$name: configured ($method, HTTP $code)" ;;
+                  *) echo "$name: failed (HTTP $code)"; cat /tmp/out; return 1 ;;
+                esac
+              }
+              status=0
+              {{- if $google }}
+
+              reconcile Google "$(jq -n --arg id "$GOOGLE_CLIENT_ID" --arg secret "$GOOGLE_CLIENT_SECRET" '{
+                name: "Google", typ: "google", enabled: true,
+                issuer: "https://accounts.google.com",
+                authorization_endpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+                token_endpoint: "https://oauth2.googleapis.com/token",
+                userinfo_endpoint: "https://openidconnect.googleapis.com/v1/userinfo",
+                jwks_endpoint: "https://www.googleapis.com/oauth2/v3/certs",
+                use_pkce: true, client_secret_basic: false, client_secret_post: true,
+                auto_onboarding: true, auto_link: true, hide_login: false,
+                client_id: $id, client_secret: $secret, scope: "openid profile email"
+              }')" || status=1
+              {{- end }}
+              exit $status
+          {{- with $sp.resources }}
+          resources: {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}
