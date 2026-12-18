@@ -50,16 +50,18 @@ async fn connect(url: &str) -> Result<sqlx::PgPool> {
     Err(last.map(anyhow::Error::from).unwrap_or_else(|| anyhow::anyhow!("database connection failed")))
 }
 
-/// Logs one line per request to the MCP endpoint (method, status, content negotiation headers, protocol and session
-/// headers presence, user agent). Never logs the Authorization header or any body.
+/// Debug logging for the MCP endpoint: one line when a request arrives (all request headers) and one when it completes
+/// (status, response headers, duration). TEMPORARY, verbose on purpose (stg debugging); never logs request bodies.
 async fn log_mcp_request(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
     let h = req.headers();
     let get = |n: &str| h.get(n).and_then(|v| v.to_str().ok()).unwrap_or("-").to_string();
     let (method, accept, ctype, proto, origin, ua) = (req.method().clone(), get("accept"), get("content-type"), get("mcp-protocol-version"), get("origin"), get("user-agent"));
     let session = h.contains_key("mcp-session-id");
     let started = std::time::Instant::now();
+    // Logged before handling: a request that hangs or is cancelled by the client would otherwise leave no trace.
+    tracing::info!(%method, uri = %req.uri(), version = ?req.version(), headers = ?req.headers(), "mcp request received");
     let res = next.run(req).await;
-    tracing::info!(%method, status = res.status().as_u16(), %accept, content_type = %ctype, protocol = %proto, session, %origin, user_agent = %ua, response_content_type = %res.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("-"), ms = started.elapsed().as_millis() as u64, "mcp request");
+    tracing::info!(%method, status = res.status().as_u16(), %accept, content_type = %ctype, protocol = %proto, session, %origin, user_agent = %ua, response_headers = ?res.headers(), response_content_type = %res.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("-"), ms = started.elapsed().as_millis() as u64, "mcp request");
     res
 }
 
