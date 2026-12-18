@@ -2,15 +2,14 @@
 
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock as Content, Implementation, ServerCapabilities, ServerConfig as ServerInfo};
-use rmcp::service::{Peer, RequestContext};
+use rmcp::service::RequestContext;
 use rmcp::{tool, tool_handler, tool_router, ErrorData, RoleServer, ServerHandler};
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
+use serde::Deserialize;
 
 use crate::app::AppState;
 use crate::auth::Identity;
-use crate::cli::{self, BoxFuture, Ctx, Elicit};
+use crate::cli::{self, Ctx};
 
 #[derive(Clone)]
 pub struct Perampa {
@@ -21,32 +20,6 @@ pub struct Perampa {
 pub struct ExecuteParams {
     /// One command of the perampa CLI, for example `services list` or `customers list --q ionescu`. Run `read_instructions` first for the command reference.
     pub command: String,
-}
-
-/// Asked when the user has several services and no default.
-#[derive(Debug, Serialize, Deserialize, JsonSchema)]
-pub struct ServiceChoice {
-    /// The name of the service to use
-    pub service: String,
-}
-rmcp::elicit_safe!(ServiceChoice);
-
-struct McpElicit {
-    peer: Peer<RoleServer>,
-}
-
-impl Elicit for McpElicit {
-    fn choose_service<'a>(&'a self, options: &'a [(Uuid, String)]) -> BoxFuture<'a, Option<Uuid>> {
-        Box::pin(async move {
-            if self.peer.supported_elicitation_modes().is_empty() {
-                return None;
-            }
-            let names = options.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>().join(", ");
-            let answer = self.peer.elicit::<ServiceChoice>(format!("Which service do you want to use? Options: {names}")).await.ok()??;
-            let wanted = answer.service.trim().to_lowercase();
-            options.iter().find(|(_, n)| n.to_lowercase() == wanted).map(|(id, _)| *id)
-        })
-    }
 }
 
 /// Input schema of `execute` without the `$schema` keyword: Gemini rejects tool schemas that contain it.
@@ -73,8 +46,7 @@ impl Perampa {
         let Some(identity) = identity else {
             return Ok(CallToolResult::error(vec![Content::text("not authenticated")]));
         };
-        let elicit = McpElicit { peer: ctx.peer.clone() };
-        let cctx = Ctx { st: &self.st, email: identity.email, elicit: &elicit };
+        let cctx = Ctx { st: &self.st, email: identity.email };
         match cli::execute(&cctx, &params.command).await {
             Ok(text) => Ok(CallToolResult::success(vec![Content::text(text)])),
             Err(msg) => Ok(CallToolResult::error(vec![Content::text(msg)])),

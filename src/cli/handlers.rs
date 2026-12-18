@@ -229,13 +229,7 @@ pub async fn resolve_service(ctx: &Ctx<'_>, p: &Parsed) -> R<Svc> {
             return Ok(all.into_iter().nth(pos).expect("position exists"));
         }
     }
-    let options: Vec<(Uuid, String)> = all.iter().map(|x| (x.id, x.name.clone())).collect();
-    if let Some(chosen) = ctx.elicit.choose_service(&options).await {
-        if let Some(pos) = all.iter().position(|x| x.id == chosen) {
-            return Ok(all.into_iter().nth(pos).expect("position exists"));
-        }
-    }
-    let names = options.iter().map(|(id, n)| format!("{n} ({id})")).collect::<Vec<_>>().join(", ");
+    let names = all.iter().map(|x| format!("{} ({})", x.name, x.id)).collect::<Vec<_>>().join(", ");
     Err(CliError::new(format!("You belong to several services and none is the default. Ask the user which one to use, then repeat the command with --service <id|name>, or run: services set-default --service <id>. Services: {names}")))
 }
 
