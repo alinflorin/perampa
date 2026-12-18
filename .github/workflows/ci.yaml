@@ -1,13 +1,18 @@
 # Main pipeline.
 #   pull request to main: build and test the image (nothing is pushed), validate the chart.
-#   push to main:         build, test, push the image and the chart, deploy to stg, then attempt prd (it waits for the
-#                         approval gate configured on the GitHub environment "prd").
-# The deployed version is the commit SHA: image tag = SHA, chart appVersion = SHA, chart version = 0.0.0-sha-<SHA>.
+#   push to main:         build, test, push the image and the chart, deploy to stg automatically.
+#                         Version: image tag = commit SHA, chart appVersion = SHA, chart version = 0.0.0-sha-<SHA>.
+#   push of a tag:        build, test, push the image and the chart, deploy to prd automatically (no approval gate on
+#                         the GitHub environment "prd"), then create the GitHub release if it does not exist yet.
+#                         Version: image tag = chart version = chart appVersion = the git tag, exactly as written.
 name: CI
 
 on:
   push:
     branches: [main]
+    # Release tags: semver without a "v" prefix (1.2.3, 1.2.3-rc.1).
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -40,7 +45,8 @@ jobs:
       packages: write
     env:
       CHART_DIR: chart
-      CHART_VERSION: 0.0.0-sha-${{ github.sha }}
+      CHART_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('0.0.0-sha-{0}', github.sha) }}
+      APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -70,7 +76,7 @@ jobs:
 
       - name: Package
         if: github.event_name == 'push'
-        run: helm package "$CHART_DIR" --version "$CHART_VERSION" --app-version "${{ github.sha }}" --destination dist
+        run: helm package "$CHART_DIR" --version "$CHART_VERSION" --app-version "$APP_VERSION" --destination dist
 
       - name: Push to GHCR (OCI)
         if: github.event_name == 'push'
@@ -82,7 +88,7 @@ jobs:
           helm push "dist/perampa-$CHART_VERSION.tgz" "oci://ghcr.io/$OWNER/charts"
 
   deploy-stg:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_type == 'branch'
     needs: [image, chart]
     permissions:
       contents: read
@@ -93,15 +99,35 @@ jobs:
       version: ${{ github.sha }}
     secrets: inherit
 
-  # Waits for the approval gate of the GitHub environment "prd".
   deploy-prd:
-    if: github.event_name == 'push'
-    needs: deploy-stg
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [image, chart]
     permissions:
       contents: read
       packages: read
     uses: ./.github/workflows/deploy.yaml
     with:
       environment: prd
-      version: ${{ github.sha }}
+      version: ${{ github.ref_name }}
     secrets: inherit
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: deploy-prd
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release if it does not exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists."
+          else
+            prerelease=""
+            [[ "$TAG" == *-* ]] && prerelease="--prerelease"
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes $prerelease
+          fi

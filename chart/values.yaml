@@ -40,6 +40,9 @@ app:
 # --- Rauthy (OIDC provider) with a Mailpit sidecar -----------------------------------------------------------------
 rauthy:
   enabled: true
+  # Rauthy's own limit on dynamic client registration (DCR), per client IP, in seconds. AI vendors register from shared
+  # IPs, so keep it low. The 429 "You may try again at: <epoch>" comes from this limiter.
+  dynClientRateLimitSec: 5
   image:
     repository: ghcr.io/sebadob/rauthy
     tag: "0.38.4"

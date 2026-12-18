@@ -167,7 +167,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # The deployed version is the commit SHA: the full 40-character SHA is the image tag (and the chart appVersion).
+      # Image tags: the full 40-character commit SHA always; on a tag push also the git tag exactly as written (the release version).
       - name: Metadata (tags)
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -176,6 +176,10 @@ jobs:
           tags: |
             type=sha,format=long,prefix=
             type=ref,event=branch
+            type=ref,event=tag
+          # No "latest" tag: deployments always use an exact tag.
+          flavor: |
+            latest=false
 
       - name: Create multi-arch manifest
         working-directory: ${{ runner.temp }}/digests
