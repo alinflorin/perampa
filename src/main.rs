@@ -50,6 +50,19 @@ async fn connect(url: &str) -> Result<sqlx::PgPool> {
     Err(last.map(anyhow::Error::from).unwrap_or_else(|| anyhow::anyhow!("database connection failed")))
 }
 
+/// Logs one line per request to the MCP endpoint (method, status, content negotiation headers, protocol and session
+/// headers presence, user agent). Never logs the Authorization header or any body.
+async fn log_mcp_request(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    let h = req.headers();
+    let get = |n: &str| h.get(n).and_then(|v| v.to_str().ok()).unwrap_or("-").to_string();
+    let (method, accept, ctype, proto, origin, ua) = (req.method().clone(), get("accept"), get("content-type"), get("mcp-protocol-version"), get("origin"), get("user-agent"));
+    let session = h.contains_key("mcp-session-id");
+    let started = std::time::Instant::now();
+    let res = next.run(req).await;
+    tracing::info!(%method, status = res.status().as_u16(), %accept, content_type = %ctype, protocol = %proto, session, %origin, user_agent = %ua, response_content_type = %res.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("-"), ms = started.elapsed().as_millis() as u64, "mcp request");
+    res
+}
+
 async fn shutdown_signal() {
     let ctrl_c = async {
         let _ = tokio::signal::ctrl_c().await;
@@ -90,7 +103,7 @@ async fn main() -> Result<()> {
         // No SSE priming event (empty `data:`): some clients (Gemini's Python MCP client) fail to parse it and drop the connection right after `initialize`.
         .with_sse_retry(None);
     let mcp_service = StreamableHttpService::new(move || Ok(mcp::Perampa::new(mcp_state.clone())), Arc::new(LocalSessionManager::default()), mcp_config);
-    let mcp_router = Router::new().route_service("/", mcp_service).layer(from_fn_with_state(st.clone(), auth::require_auth));
+    let mcp_router = Router::new().route_service("/", mcp_service).layer(from_fn_with_state(st.clone(), auth::require_auth)).layer(axum::middleware::from_fn(log_mcp_request));
 
     let app = web::router(st, mcp_router);
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", config.port)).await?;
