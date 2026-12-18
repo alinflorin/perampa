@@ -25,5 +25,8 @@ rauthy:
     google:
       clientId: "${GOOGLE_CLIENT_ID}"
       clientSecret: "${GOOGLE_CLIENT_SECRET}"
+    claude:
+      clientId: "${CLAUDE_CLIENT_ID}"
+      clientSecret: "${CLAUDE_CLIENT_SECRET}"
   persistence:
     size: 256Mi

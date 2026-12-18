@@ -65,6 +65,10 @@ rauthy:
     google:
       clientId: ""
       clientSecret: ""
+    # Sign in with Claude (OpenID Connect, issuer https://identity.anthropic.com/users). Needs an OAuth app in the Claude Console.
+    claude:
+      clientId: ""
+      clientSecret: ""
   # Small volume for Hiqlite (Rauthy's internal cache and Raft state; the data itself is in PostgreSQL).
   persistence:
     enabled: true

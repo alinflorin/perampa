@@ -1,6 +1,7 @@
 {{- $sp := .Values.rauthy.socialProviders }}
 {{- $google := and $sp.google.clientId $sp.google.clientSecret }}
-{{- if and .Values.rauthy.enabled $google }}
+{{- $claude := and $sp.claude.clientId $sp.claude.clientSecret }}
+{{- if and .Values.rauthy.enabled (or $google $claude) }}
 {{- /*
 Reconciles the upstream auth providers ("social login") in Rauthy through its API (Rauthy cannot take upstream providers
 from its config file). Runs after every install and upgrade but only writes when a provider is missing or differs from the
@@ -43,6 +44,12 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: GOOGLE_CLIENT_ID}}
             - name: GOOGLE_CLIENT_SECRET
               valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: GOOGLE_CLIENT_SECRET}}
+            {{- end }}
+            {{- if $claude }}
+            - name: CLAUDE_CLIENT_ID
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: CLAUDE_CLIENT_ID}}
+            - name: CLAUDE_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: CLAUDE_CLIENT_SECRET}}
             {{- end }}
           command: [sh, -ec]
           args:
@@ -120,6 +127,21 @@ spec:
                 token_endpoint: "https://oauth2.googleapis.com/token",
                 userinfo_endpoint: "https://openidconnect.googleapis.com/v1/userinfo",
                 jwks_endpoint: "https://www.googleapis.com/oauth2/v3/certs",
+                use_pkce: true, client_secret_basic: false, client_secret_post: true,
+                auto_onboarding: true, auto_link: true, hide_login: false,
+                client_id: $id, client_secret: $secret, scope: "openid profile email"
+              }')" || status=1
+              {{- end }}
+              {{- if $claude }}
+
+              # Endpoints from https://identity.anthropic.com/users/.well-known/openid-configuration (no client_secret_basic).
+              reconcile Claude "$(jq -n --arg id "$CLAUDE_CLIENT_ID" --arg secret "$CLAUDE_CLIENT_SECRET" '{
+                name: "Claude", typ: "oidc", enabled: true,
+                issuer: "https://identity.anthropic.com/users",
+                authorization_endpoint: "https://auth.claude.com/oauth/authorize",
+                token_endpoint: "https://auth.claude.com/v1/oauth/token",
+                userinfo_endpoint: "https://auth.claude.com/v1/oauth/userinfo",
+                jwks_endpoint: "https://identity.anthropic.com/users/jwks.json",
                 use_pkce: true, client_secret_basic: false, client_secret_post: true,
                 auto_onboarding: true, auto_link: true, hide_login: false,
                 client_id: $id, client_secret: $secret, scope: "openid profile email"
