@@ -39,7 +39,7 @@ const LIST_OPTS: &[Opt] = &[
     o("page-size", "items per page (default 20, max 100)"),
 ];
 
-const SERVICE_OPT: Opt = o("service", "service id or name; optional when you have a default service or only one");
+const SERVICE_OPT: Opt = o("service", "service id or name (optional, see SYNTAX)");
 
 const SERVICE_FIELDS: &[Opt] = &[
     o("name", "display name of the service"),
@@ -229,7 +229,7 @@ pub fn find_command(tokens: &[String]) -> Option<&'static Cmd> {
 const SYNTAX: &str = "SYNTAX\n\
 One command per `execute` call: <group> <action> [<id>] [--option value]...\n\
 Quote values that contain spaces: --name \"Ion Popescu\". Single quotes keep text literal, handy for JSON: --lines '[{...}]'.\n\
-Ids are UUIDs, printed by the list/create commands. Output is JSON. Dates and times are UTC (ISO 8601); convert them for the user.\n";
+Ids are UUIDs, printed by the list/create commands. Output is JSON.\n--service <id|name> is accepted by every command that works inside a service; leave it out when the user has a default service or only one service.\n";
 
 const QUOTE_LINES_HELP: &str = "QUOTE LINES (--lines)\n\
 A JSON array; each line has:\n\
