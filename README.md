@@ -1,6 +1,6 @@
 # perampa
 
-An MCP server that helps car repair shop owners (Romania first) manage customers, cars and repair quotes (*devize*) from the AI assistant they already use: the Claude mobile app or website, ChatGPT or Gemini, through a custom connector.
+An MCP server that helps car repair shop owners (Romania first) manage customers, cars and repair quotes (*devize*) from the AI assistant they already use: the Claude mobile app or website, ChatGPT, Muse or Gemini, through a custom connector.
 
 ## Features
 
