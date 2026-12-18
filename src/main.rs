@@ -85,7 +85,10 @@ async fn main() -> Result<()> {
     };
 
     let mcp_state = st.clone();
-    let mcp_config = StreamableHttpServerConfig::default().with_allowed_hosts([config.host()]);
+    let mcp_config = StreamableHttpServerConfig::default()
+        .with_allowed_hosts([config.host()])
+        // No SSE priming event (empty `data:`): some clients (Gemini's Python MCP client) fail to parse it and drop the connection right after `initialize`.
+        .with_sse_retry(None);
     let mcp_service = StreamableHttpService::new(move || Ok(mcp::Perampa::new(mcp_state.clone())), Arc::new(LocalSessionManager::default()), mcp_config);
     let mcp_router = Router::new().route_service("/", mcp_service).layer(from_fn_with_state(st.clone(), auth::require_auth));
 
