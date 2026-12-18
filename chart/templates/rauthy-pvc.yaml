@@ -7,8 +7,6 @@ metadata:
   labels:
     {{- include "perampa.labels" . | nindent 4 }}
     app.kubernetes.io/component: rauthy
-  annotations:
-    helm.sh/resource-policy: keep
 spec:
   accessModes: [ReadWriteOnce]
   {{- with .Values.rauthy.persistence.storageClass }}

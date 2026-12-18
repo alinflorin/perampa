@@ -16,5 +16,10 @@ postgres:
     requestedSize: 10Gi
 
 rauthy:
+  admin:
+    # Deploy-time placeholders: replaced from the GitHub environment secrets of the same name (see deploy.yaml).
+    # Keep them inside double quotes.
+    email: "${RAUTHY_ADMIN_EMAIL}"
+    password: "${RAUTHY_ADMIN_PASSWORD}"
   persistence:
     size: 256Mi
