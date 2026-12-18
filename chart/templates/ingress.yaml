@@ -1,0 +1,113 @@
+{{- /*
+One host, three Ingress objects (Traefik cannot attach different middlewares per path inside one Ingress):
+  perampa          "/"            -> app    per-token rate limit (the MCP endpoint; the landing page shares this path)
+  perampa-public   publicPaths    -> app    per-IP rate limit (landing assets, legal pages, llms.txt, OAuth metadata, signed links)
+  perampa-auth     "/auth"        -> Rauthy per-IP rate limit
+Traefik picks the longest matching prefix. Only the first object carries the cert-manager annotation (one Certificate
+for the shared TLS Secret); the others just reference the Secret.
+*/ -}}
+{{- $host := .Values.global.domain }}
+{{- $tls := dict "hosts" (list $host) "secretName" .Values.ingress.tlsSecretName }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: perampa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+  annotations:
+    {{- include "perampa.ingressAnnotations" . | nindent 4 }}
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer | quote }}
+    {{- if .Values.rateLimit.enabled }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ include "perampa.middleware" (dict "ctx" . "name" "rate-limit-app") | quote }}
+    {{- end }}
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: perampa
+                port:
+                  name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: perampa-public
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+  annotations:
+    {{- include "perampa.ingressAnnotations" . | nindent 4 }}
+    {{- if .Values.rateLimit.enabled }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ include "perampa.middleware" (dict "ctx" . "name" "rate-limit-general") | quote }}
+    {{- end }}
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- range .Values.ingress.publicPaths }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: perampa
+                port:
+                  name: http
+          {{- end }}
+{{- if .Values.rauthy.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: perampa-auth
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rauthy
+  annotations:
+    {{- include "perampa.ingressAnnotations" . | nindent 4 }}
+    {{- if .Values.rateLimit.enabled }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ include "perampa.middleware" (dict "ctx" . "name" "rate-limit-general") | quote }}
+    {{- end }}
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: rauthy
+                port:
+                  name: http
+{{- end }}

@@ -1,0 +1,41 @@
+{{- if .Values.rateLimit.enabled }}
+{{- /*
+Traefik rate-limit middlewares (the Traefik CRDs come from the cluster). Attached to the Ingresses with
+  traefik.ingress.kubernetes.io/router.middlewares: <namespace>-<name>@kubernetescrd
+rate-limit-app:     MCP route, bucket per Authorization header (bearer token). Requests without the header share one bucket.
+rate-limit-general: landing assets, legal pages, signed links and /auth, bucket per client IP.
+*/ -}}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rate-limit-app
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+spec:
+  rateLimit:
+    average: {{ .Values.rateLimit.app.average }}
+    period: {{ .Values.rateLimit.app.period | quote }}
+    burst: {{ .Values.rateLimit.app.burst }}
+    sourceCriterion:
+      # The access token changes on refresh, so this is a per user session bucket, not per IP: the AI vendors' cloud
+      # servers share their IPs between many users.
+      requestHeaderName: Authorization
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rate-limit-general
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+spec:
+  rateLimit:
+    average: {{ .Values.rateLimit.general.average }}
+    period: {{ .Values.rateLimit.general.period | quote }}
+    burst: {{ .Values.rateLimit.general.burst }}
+    sourceCriterion:
+      ipStrategy:
+        depth: {{ .Values.rateLimit.ipDepth }}
+{{- end }}

@@ -118,7 +118,7 @@ Guidance for AI coding agents working on this repository (Claude Code and others
 - Only two tools, to keep the agent context small: `read_instructions` and `execute`.
   - `execute` takes fake-CLI commands (for example read quotes, search, download quote as PDF; also listing users of a service, customers, cars of a customer).
   - The server-level instructions tell the agent to call `read_instructions` first.
-  - `read_instructions` returns hand-written notes followed by a command reference generated from a command catalog. It must state that prices are without VAT and what to do when the user has no service.
+  - `read_instructions` returns hand-written notes followed by the full fake-CLI help text (every command, argument and option), generated from a single command catalog that also drives `execute` and its `help` command. It must state that prices are without VAT and what to do when the user has no service.
   - Pattern reference: the `fc` CLI in `alinflorin/frederic-coultier` (`src-tauri/src/agent/cli/`).
 - Everything the server returns to the agent is in English: instructions, command reference, results, errors, field names. Translating for the user is the agent's job. The only localized output is the quote PDF, whose labels follow the service language setting.
 - Results label money clearly: net prices, VAT and gross total separately.
@@ -169,7 +169,11 @@ The user adds perampa as a custom connector in Claude, ChatGPT or Gemini and sig
 
 ## Repository layout
 
-- `/` Rust MCP server (`Cargo.toml`, `src/`, `Dockerfile`, `Dockerfile.dev`, `Tiltfile`)
+- `/` Rust MCP server (`Cargo.toml`, `src/`, `migrations/`, `Dockerfile`, `Dockerfile.dev`, `Tiltfile`)
+  - `src/main.rs` startup (config, DB, migrations, router); `app.rs` shared state; `config.rs` env vars; `util.rs` helpers.
+  - `src/mcp.rs` the two MCP tools; `src/auth.rs` token validation middleware; `src/web.rs` plain HTTP routes (landing, health, `/llms.txt`, OAuth discovery, uploads, PDF downloads).
+  - `src/crypto.rs` AES-256-GCM and HMAC links; `src/money.rs` exact decimal totals; `src/images.rs` stamp/logo processing; `src/pdf.rs` quote document model and Typst rendering.
+  - `src/cli/` the fake CLI: `catalog.rs` (single source of truth for commands, options and help), `parse.rs`, `handlers.rs` (one function per command), `query.rs` (generic list/search/sort/paging), `quotes.rs` (quote loading, line parsing, snapshots).
 - `chart/` Helm chart (`values.yaml`, `values-stg.yaml`, `values-prd.yaml`); PVC sizes configurable from values
 - `landing/` landing page
 - `scripts/` helper scripts, including the local cluster setup
@@ -219,12 +223,24 @@ The user adds perampa as a custom connector in Claude, ChatGPT or Gemini and sig
 
 ## Local development
 
-- Tilt against the Docker Desktop Kubernetes cluster, registry at `localhost:5000` like Split Cortex. Each service has a `Dockerfile.dev` with live update.
+- Tilt against the Docker Desktop Kubernetes cluster. No local registry: Docker Desktop's Kubernetes shares the Docker daemon Tilt builds with, so images are used directly (unlike k3s in Split Cortex). Each service has a `Dockerfile.dev` with live update.
 - `scripts/` has a one-time local cluster setup script (Docker Desktop has neither cert-manager nor an ingress controller): install cert-manager and Traefik with Helm, create a self-signed root CA ClusterIssuer, export the CA certificate to a git-ignored folder and trust it system-wide.
 - Local domain: `perampa.127.0.0.1.nip.io` (resolves to 127.0.0.1 without touching `/etc/hosts`); the dev CA from the setup script issues its certificates.
 - `chart/values.yaml` holds the defaults and is what local development (Tilt) uses, so its defaults must work for dev. `values-stg.yaml` and `values-prd.yaml` only override what differs per environment. An optional `chart/values-local.yaml` for personal tweaks is git-ignored.
 
 ## Implementation notes
+
+- **Runtime configuration (env vars of the Rust binary):** `PERAMPA_BASE_URL`, `DATABASE_URL`, `OIDC_ISSUER` (Rauthy issuer, `https://<host>/auth/v1`), `SIGNING_KEY` (base64, 32+ bytes), `ENCRYPTION_KEY` (base64, exactly 32 bytes), `STATIC_DIR` (default `/app/static`), `PORT` (default 8080), `RUST_LOG`, and optional `OIDC_JWKS_URL` (in-cluster JWKS URL such as `http://rauthy:8080/auth/v1/oidc/certs`; locally a pod cannot reach its own nip.io host or trust the dev CA, so keys and userinfo are fetched from there; the userinfo URL is derived from it).
+- **Endpoints:** MCP streamable HTTP and `GET /` landing share the path `/` (the `Accept: text/html` check decides). Others: `/health` (checks the database), `/llms.txt`, `/.well-known/oauth-protected-resource`, `/upload/{token}`, `/d/{token}` (owner PDF, 15 min), `/s/{token}` (customer share PDF, 30 days), `/terms`, `/privacy` and assets from `STATIC_DIR`. The literal `%%BASE_URL%%` in served `.html` files is replaced by the base URL.
+- **Adding a CLI command:** add an entry to `COMMANDS` in `src/cli/catalog.rs` (this also updates `help` and `read_instructions`), a match arm in `cli::handlers::dispatch`, and unit tests. Never hand-write help text elsewhere.
+- **Tokens:** Rauthy issues JWTs; CIMD clients may get EdDSA tokens, DCR clients RS256, so validation accepts the algorithm named in the token header. If the access token has no `email` claim the userinfo endpoint is called (cached 5 minutes). The email must be verified.
+- **MCP sessions** are in memory (`LocalSessionManager`), so run a single replica of the app; elicitation needs the session stream. The Host header allow-list is the host of `PERAMPA_BASE_URL`.
+- **Status of verification:** the unit tests (`cargo test`, 56 at the time of writing) cover the pure logic: parsing, catalog and help, money, images, crypto and links, PDF rendering (real Typst compile), line parsing, URL and header helpers. The SQL in `src/cli/handlers.rs` and `query.rs` has never run against a real PostgreSQL (no local database by policy): the first run on the local cluster is the integration test. Unverified assumptions: the Rauthy configuration keys in the chart (written from the 0.38.4 reference config), the Muse/Gemini/ChatGPT/Claude connector menu names on the landing page, and `unaccent` being creatable by the application database role.
+- **Crate API notes (versions at the time of writing):** `rmcp` 3.16 (`#[tool_router]`, `#[tool_handler]`, `ContentBlock`, `ServerConfig`), `typst` 0.15 with `typst-layout` for `PagedDocument` and `typst-kit` embedded fonts, `sqlx` 0.9 (dynamic SQL strings must be wrapped in `sqlx::AssertSqlSafe`; only interpolate fixed identifiers), `aes-gcm` 0.11, `hmac` 0.13, `jsonwebtoken` 12 (`rust_crypto` feature).
+- **Landing page:** `landing/` builds with `npm ci && npm run build` into `landing/dist` (client build, SSR build, `scripts/prerender.mjs`); tests with `npm test` (Vitest + React Testing Library). The client replaces the prerendered markup with `createRoot` (no hydration). Translations are JSON under `public/locales/{ro,en}/translation.json` and are also bundled by `src/i18n.ts` so first paint is translated. Theme and language are stored in `localStorage` (`perampa-theme`, `perampa-lang`). The Terms and Privacy texts are drafts with a placeholder contact email that the maintainer must fill in.
+- **Rate limiting:** unauthenticated requests to `/` share one bucket of the per-token limiter (the landing page and MCP share the path); the default limits are generous. `ingress.publicPaths` in the chart must match the public routes of the server.
+- **Local development:** run `scripts/setup-local-cluster.sh` once (cert-manager, Traefik, `root-ca` issuer, CA exported to `.local/ca/`; pass `--no-trust` to skip the macOS trust step), then `tilt up`. `scripts/mcp-inspector.sh` starts the MCP Inspector (web UI, needs Node 22.23+/24.22+/26.12+) preconfigured for `https://perampa.127.0.0.1.nip.io` (override with `PERAMPA_URL`); it writes a read-only config to the git-ignored `.local/mcp-inspector/mcp.json`, trusts the dev CA through `NODE_EXTRA_CA_CERTS`, and sign-in goes through OAuth discovery and dynamic client registration against the local Rauthy (nothing to configure by hand). Mailpit (Rauthy's mail) is on port 8025 of the Rauthy pod: `kubectl port-forward deploy/rauthy 8025:8025`. The Rauthy admin password is in the `perampa-secrets` Secret (`RAUTHY_ADMIN_PASSWORD`); social providers are added in the Rauthy admin UI.
+- **Registry (stg/prd only):** the GHCR package must be public (or the cluster needs an image pull secret) for the k3s cluster to pull the image.
 
 - **Crates:** `rmcp` + `axum` (MCP streamable HTTP), `sqlx` (Postgres, migrations embedded in the binary and run at startup), Typst as a library for PDFs.
 - **PDF:** very light template, fonts loaded once at startup, stamp resized very small before storing (upload limit 16 MB). Expected compile time is tens of milliseconds; measure it.

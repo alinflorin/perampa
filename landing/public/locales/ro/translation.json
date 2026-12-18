@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "title": "perampa – server MCP pentru service-uri auto",
+    "description": "perampa este un conector MCP pentru service-uri auto: clienți, mașini și devize direct din asistentul AI pe care îl folosești deja."
+  },
+  "nav": {
+    "home": "Acasă perampa",
+    "theme": {
+      "label": "Temă",
+      "auto": "Automat",
+      "dark": "Întunecat",
+      "light": "Luminos"
+    },
+    "language": "Limbă",
+    "languages": {
+      "ro": "Română",
+      "en": "English"
+    }
+  },
+  "hero": {
+    "eyebrow": "Conector MCP pentru service-uri auto",
+    "title": "Hârtiile service-ului, rezolvate prin conversație.",
+    "subtitle": "Clienți, mașini și devize de reparație, ținute de asistentul AI pe care îl folosești deja. Adaugi un singur link ca conector, apoi ceri un deviz și primești PDF-ul.",
+    "urlLabel": "URL conector (MCP)"
+  },
+  "tabs": {
+    "label": "Alege asistentul",
+    "title": "Adaugă-l în asistentul tău",
+    "gemini": {
+      "name": "Gemini",
+      "steps": [
+        "Deschide setările Gemini și caută secțiunea de conectori (extensii).",
+        "Adaugă un conector MCP personalizat și lipește URL-ul de mai sus.",
+        "Autentifică-te cu contul Google când ești întrebat, apoi cere primul deviz."
+      ]
+    },
+    "chatgpt": {
+      "name": "ChatGPT",
+      "steps": [
+        "Deschide Settings, apoi Connectors (activează modul developer din Advanced, dacă e nevoie).",
+        "Creează un conector nou, numește-l perampa și lipește URL-ul de mai sus.",
+        "Autentifică-te când ești întrebat, apoi pornește o conversație cu perampa activat."
+      ]
+    },
+    "claude": {
+      "name": "Claude",
+      "steps": [
+        "Deschide Settings, apoi Connectors.",
+        "Alege Add custom connector, numește-l perampa și lipește URL-ul de mai sus.",
+        "Conectează-te, autentifică-te cu contul Google, apoi cere primul deviz."
+      ]
+    },
+    "muse": {
+      "name": "Muse",
+      "steps": [
+        "Deschide o conversație cu Muse.",
+        "Lipește URL-ul de mai sus și roagă-l pe Muse să-l adauge ca conector.",
+        "Autentifică-te când ești întrebat. Muse configurează singur conectorul."
+      ]
+    }
+  },
+  "prompt": {
+    "title": "Sau lasă asistentul să o facă",
+    "hint": "Pentru asistenții care își pot instala singuri conectori: lipește asta în conversație.",
+    "text": "Adaugă acest server MCP ca conector: {{url}} . Se numește perampa și gestionează clienți, mașini și devize de reparație pentru un service auto. Autentifică-te când ți se cere."
+  },
+  "system": {
+    "title": "Fă-l automat",
+    "hint": "Adaugă această linie în system prompt-ul sau în instrucțiunile personalizate ale asistentului.",
+    "text": "Pentru tot ce ține de service-ul meu auto (clienți, mașini, devize), folosește conectorul perampa."
+  },
+  "llms": {
+    "link": "llms.txt",
+    "hint": "Pentru agenți AI"
+  },
+  "copy": {
+    "copy": "Copiază",
+    "copied": "Copiat",
+    "failed": "Copierea a eșuat",
+    "label": "Copiază {{what}}",
+    "done": "{{what}}: copiat",
+    "whatUrl": "URL-ul conectorului",
+    "whatPrompt": "promptul de instalare",
+    "whatSystem": "linia de system prompt",
+    "whatLlms": "linkul llms.txt",
+    "whatSnippet": "textul"
+  },
+  "footer": {
+    "terms": "Termeni și condiții",
+    "privacy": "Politica de confidențialitate",
+    "rights": "perampa"
+  },
+  "legal": {
+    "back": "Înapoi la perampa",
+    "draft": "Ciornă, nu reprezintă consultanță juridică. Acest text este o ciornă care trebuie verificată de administrator înainte de publicare.",
+    "contact": "Contact"
+  },
+  "terms": {
+    "title": "Termeni și condiții",
+    "updated": "Ultima actualizare: ciornă",
+    "sections": [
+      {
+        "title": "1. Ce este perampa",
+        "body": [
+          "perampa este un server MCP care permite proprietarilor și angajaților de service-uri auto să gestioneze clienți, mașini și devize de reparație printr-un asistent AI (de exemplu Claude, ChatGPT sau Gemini) pe care îl folosesc deja.",
+          "perampa nu emite facturi și nu este un instrument de contabilitate."
+        ]
+      },
+      {
+        "title": "2. Conturi și acces",
+        "body": [
+          "Te autentifici printr-un furnizor extern de identitate (Google sau alt login social). Trebuie să folosești o adresă de email controlată de tine și verificată de furnizor.",
+          "Persoana care creează un service în perampa este proprietarul lui și poate adăuga sau elimina membri după email. Membrii pot folosi datele service-ului, dar nu pot șterge service-ul sau gestiona membrii.",
+          "Ești responsabil pentru persoanele pe care le adaugi și pentru securitatea autentificării tale."
+        ]
+      },
+      {
+        "title": "3. Datele tale",
+        "body": [
+          "Rămâi proprietarul datelor introduse (clienți, mașini, devize, logo, ștampilă). Ești responsabil să ai un temei legal pentru stocarea datelor personale ale clienților tăi și pentru corectitudinea datelor introduse.",
+          "Prețurile din devize sunt stocate fără TVA; TVA-ul și totalurile se calculează din setările service-ului tău. Verifică fiecare deviz înainte să-l dai unui client."
+        ]
+      },
+      {
+        "title": "4. Utilizare acceptabilă",
+        "body": [
+          "Nu folosi perampa pentru a încălca legea, pentru a ataca sau supraîncărca serviciul sau pentru a stoca date pe care nu ai dreptul să le stochezi.",
+          "Cererile pot fi limitate ca frecvență pentru protejarea serviciului."
+        ]
+      },
+      {
+        "title": "5. Linkuri partajate",
+        "body": [
+          "Linkurile de descărcare pentru proprietari sunt valabile 15 minute. Linkurile pe care le trimiți clienților sunt valabile 30 de zile și duc la o copie înghețată a devizului. Nu pot fi revocate și funcționează până expiră, chiar dacă devizul original este șters ulterior. Trimite-le doar persoanelor care trebuie să vadă devizul."
+        ]
+      },
+      {
+        "title": "6. Disponibilitate și modificări",
+        "body": [
+          "perampa este oferit „ca atare”, fără garanții de disponibilitate, acuratețe sau potrivire pentru un anumit scop. Funcțiile se pot schimba sau elimina.",
+          "Acești termeni pot fi actualizați; data de mai sus indică ultima versiune."
+        ]
+      },
+      {
+        "title": "7. Răspundere",
+        "body": [
+          "În limita permisă de lege, administratorul nu răspunde pentru daune indirecte sau profit nerealizat rezultate din folosirea perampa, nici pentru răspunsurile asistentului AI pe care îl conectezi."
+        ]
+      },
+      {
+        "title": "8. Contact",
+        "body": [
+          "Întrebări despre acești termeni: [contact email to be set by the maintainer]."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Politica de confidențialitate",
+    "updated": "Ultima actualizare: ciornă",
+    "sections": [
+      {
+        "title": "1. Cine suntem",
+        "body": [
+          "perampa este operat de administratorul său, care este operator de date pentru datele descrise mai jos. Contact: [contact email to be set by the maintainer]."
+        ]
+      },
+      {
+        "title": "2. Ce stocăm",
+        "body": [
+          "Date de cont: adresa de email și numele furnizate de furnizorul de autentificare.",
+          "Date despre service: datele juridice și de contact ale service-ului, membrii (după email) și, opțional, un logo și o imagine de ștampilă.",
+          "Date despre clienți și mașini introduse de tine: nume și date de contact ale clienților, identificatori de firmă, coduri numerice personale (CNP) opționale, mașini (VIN, număr de înmatriculare, marcă, model, an) și devize cu liniile lor, kilometraj și observații.",
+          "Loguri tehnice: loguri standard ale cererilor, necesare pentru operarea și securizarea serviciului."
+        ]
+      },
+      {
+        "title": "3. Cum sunt protejate",
+        "body": [
+          "Câmpurile sensibile (CNP-ul, ștampila și logo-ul) sunt criptate înainte de stocare. Datele circulă prin HTTPS. Autentificarea este gestionată de Rauthy, un furnizor de identitate operat împreună cu perampa; perampa nu vede parola contului tău social."
+        ]
+      },
+      {
+        "title": "4. De ce le folosim",
+        "body": [
+          "Datele sunt folosite doar pentru serviciul cerut de tine: gestionarea clienților, mașinilor și devizelor și generarea PDF-urilor. Nu vindem date și nu le folosim pentru publicitate."
+        ]
+      },
+      {
+        "title": "5. Fără analiză și urmărire",
+        "body": [
+          "Acest site nu folosește analitice, publicitate sau cookie-uri de urmărire. Stochează în browser doar alegerea temei și a limbii."
+        ]
+      },
+      {
+        "title": "6. Asistenți AI",
+        "body": [
+          "Când folosești perampa printr-un asistent AI, furnizorul asistentului prelucrează conversația și rezultatele returnate de perampa, conform propriilor termeni și politici. Alege-ți asistentul în consecință."
+        ]
+      },
+      {
+        "title": "7. Păstrare și ștergere",
+        "body": [
+          "Elementele șterse rămân în baza de date marcate ca șterse și nu mai sunt afișate. Copiile devizelor partajate clienților funcționează 30 de zile de la partajare."
+        ]
+      },
+      {
+        "title": "8. Drepturile tale și cereri de ștergere",
+        "body": [
+          "Conform GDPR poți cere acces, rectificare, export sau ștergerea datelor tale personale. Ștergerea se face manual: trimite o cerere pe email la [contact email to be set by the maintainer] iar datele vor fi șterse din baza de date."
+        ]
+      },
+      {
+        "title": "9. Modificări",
+        "body": [
+          "Această politică poate fi actualizată; data de mai sus indică ultima versiune."
+        ]
+      }
+    ]
+  }
+}

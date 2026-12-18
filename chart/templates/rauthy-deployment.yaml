@@ -1,0 +1,148 @@
+{{- if .Values.rauthy.enabled }}
+{{- /*
+Single Rauthy instance (Hiqlite node 1 with PostgreSQL as the database) with a Mailpit sidecar that receives its mail.
+Strategy Recreate: two pods must never run the same Hiqlite node at once.
+*/ -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rauthy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rauthy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "perampa.selectorLabels" (dict "ctx" . "component" "rauthy") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "perampa.selectorLabels" (dict "ctx" . "component" "rauthy") | nindent 8 }}
+      annotations:
+        # Roll the pod when the generated config changes.
+        checksum/config: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        {{- with .Values.rauthy.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Creates the "rauthy" role and database in the shared PostgreSQL instance (idempotent; also resets the password
+        # to the generated one). The app database itself is created by the postgres chart.
+        - name: create-rauthy-db
+          image: {{ include "perampa.image" (dict "root" . "image" .Values.dbInit.image) | quote }}
+          imagePullPolicy: {{ .Values.dbInit.image.pullPolicy }}
+          command:
+            - sh
+            - -ec
+            - |
+              until pg_isready -h postgres -p 5432; do echo "waiting for postgres"; sleep 2; done
+              psql -h postgres -U "$PGUSER" -d postgres -v ON_ERROR_STOP=1 -v pw="$RAUTHY_DB_PASSWORD" <<'SQL'
+              SELECT 'CREATE ROLE rauthy LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'rauthy')\gexec
+              ALTER ROLE rauthy PASSWORD :'pw';
+              SELECT 'CREATE DATABASE rauthy OWNER rauthy' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rauthy')\gexec
+              SQL
+          env:
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: POSTGRES_SUPERUSER}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: POSTGRES_SUPERUSER_PASSWORD}
+            - name: RAUTHY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: RAUTHY_DB_PASSWORD}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          {{- with .Values.dbInit.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      containers:
+        - name: rauthy
+          image: {{ include "perampa.image" (dict "root" . "image" .Values.rauthy.image) | quote }}
+          imagePullPolicy: {{ .Values.rauthy.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet: {path: /auth/v1/health, port: http}
+            periodSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /auth/v1/health, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /auth/v1/health, port: http}
+            periodSeconds: 30
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: {{ .Values.rauthy.readOnlyRootFilesystem }}
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /app/data}
+            - {name: config, mountPath: /app/config.toml, subPath: config.toml, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          {{- with .Values.rauthy.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        # Mailpit: catches Rauthy's mail (SMTP is required for Rauthy to start). Listens on localhost only, so it is
+        # reachable through kubectl port-forward (UI on 8025) but not from other pods.
+        - name: mailpit
+          image: {{ include "perampa.image" (dict "root" . "image" .Values.mailpit.image) | quote }}
+          imagePullPolicy: {{ .Values.mailpit.image.pullPolicy }}
+          env:
+            - {name: MP_SMTP_BIND_ADDR, value: "127.0.0.1:1025"}
+            - {name: MP_UI_BIND_ADDR, value: "127.0.0.1:8025"}
+            - {name: MP_MAX_MESSAGES, value: "200"}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10002
+            runAsGroup: 10002
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          # Mailpit keeps its message database in /tmp (read-only root filesystem otherwise).
+          volumeMounts:
+            - {name: mailpit-tmp, mountPath: /tmp}
+          {{- with .Values.mailpit.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: data
+          {{- if .Values.rauthy.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: rauthy-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: config
+          secret:
+            secretName: rauthy-config
+        - name: tmp
+          emptyDir: {}
+        - name: mailpit-tmp
+          emptyDir: {}
+{{- end }}

@@ -1,0 +1,20 @@
+# Staging (namespace perampa-stg). Only what differs from values.yaml.
+global:
+  domain: perampa-stg.alin.qoffice.ro
+
+ingress:
+  # ClusterIssuer that already exists on the k3s cluster.
+  clusterIssuer: letsencrypt-prod
+
+app:
+  image:
+    repository: ghcr.io/alinflorin/perampa
+    pullPolicy: IfNotPresent
+
+postgres:
+  storage:
+    requestedSize: 5Gi
+
+rauthy:
+  persistence:
+    size: 256Mi

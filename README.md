@@ -28,4 +28,4 @@ MIT, see [LICENSE](LICENSE).
 - Parts catalogs lookup.
 - Service procedures lookup.
 
-> The project is in the design phase; the code is not written yet. Technical documentation for developers and agents lives in [AGENTS.md](AGENTS.md).
+> The first version is implemented but has not been run end to end yet: the maintainer's first local run on the development cluster is the first real integration test. Technical documentation for developers and agents lives in [AGENTS.md](AGENTS.md).

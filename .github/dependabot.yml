@@ -1,0 +1,39 @@
+# Keeps dependencies current. Actions are pinned by commit SHA with the version in a trailing comment; Dependabot
+# updates both.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /landing
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+
+  # Dockerfile and Dockerfile.dev base images.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Helm chart dependencies (PostgreSQL).
+  - package-ecosystem: helm
+    directory: /chart
+    schedule:
+      interval: weekly

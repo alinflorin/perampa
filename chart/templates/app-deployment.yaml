@@ -1,0 +1,101 @@
+{{- if .Values.app.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perampa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+spec:
+  replicas: {{ .Values.app.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "perampa.selectorLabels" (dict "ctx" . "component" "app") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "perampa.selectorLabels" (dict "ctx" . "component" "app") | nindent 8 }}
+      {{- with .Values.app.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The server runs its migrations at startup and needs the database: wait for PostgreSQL first.
+        - name: wait-for-db
+          image: {{ include "perampa.image" (dict "root" . "image" .Values.dbInit.image) | quote }}
+          imagePullPolicy: {{ .Values.dbInit.image.pullPolicy }}
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo waiting for postgres; sleep 2; done"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          {{- with .Values.dbInit.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      containers:
+        - name: perampa
+          image: {{ include "perampa.image" (dict "root" . "image" .Values.app.image) | quote }}
+          imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: PERAMPA_BASE_URL
+              value: {{ include "perampa.baseUrl" . | quote }}
+            - name: OIDC_ISSUER
+              value: {{ include "perampa.issuer" . | quote }}
+            {{- if .Values.app.jwksUrl }}
+            - name: OIDC_JWKS_URL
+              value: {{ .Values.app.jwksUrl | quote }}
+            {{- end }}
+            - name: RUST_LOG
+              value: {{ .Values.app.logLevel | quote }}
+            {{- range $key := list "DATABASE_URL" "SIGNING_KEY" "ENCRYPTION_KEY" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "perampa.secretName" $ }}
+                  key: {{ $key }}
+            {{- end }}
+            {{- with .Values.app.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: {{ .Values.app.startupProbe.periodSeconds }}
+            failureThreshold: {{ .Values.app.startupProbe.failureThreshold }}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: {{ .Values.app.readOnlyRootFilesystem }}
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          {{- with .Values.app.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- end }}

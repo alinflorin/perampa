@@ -1,0 +1,13 @@
+apiVersion: v2
+name: perampa
+description: perampa - MCP server for car repair shop owners (app, Rauthy OIDC provider, PostgreSQL)
+type: application
+# CI packages the chart with --version 0.0.0-sha-<commit> and --app-version <commit>; these are local defaults.
+version: 0.1.0
+appVersion: "0.0.0-dev"
+
+dependencies:
+  - name: postgres
+    version: 1.6.10
+    repository: https://groundhog2k.github.io/helm-charts/
+    condition: postgres.enabled

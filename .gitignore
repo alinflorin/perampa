@@ -1,0 +1,58 @@
+# Build output
+/target/
+**/node_modules/
+/landing/dist/
+/landing/.vite/
+/landing/coverage/
+/landing/reports/
+dist/
+build/
+coverage/
+reports/
+test-report/
+junit*.xml
+
+# Secrets and local configuration: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+.kube/
+chart/values-local.yaml
+chart/values-*.local.yaml
+.claude/settings.local.json
+
+# Dev CA exported by scripts/setup-local-cluster.sh (certificate of the local root CA)
+.local/
+
+# Helm: downloaded dependencies and packaged charts (Chart.lock is committed)
+chart/charts/*.tgz
+chart/charts/*/
+*.tgz
+
+# Tilt
+.tilt/
+tilt_modules/
+tilt-state/
+.tiltbuild/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

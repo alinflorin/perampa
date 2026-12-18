@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "title": "perampa – MCP server for car repair shops",
+    "description": "perampa is an MCP connector for car repair shops: customers, cars and repair quotes, straight from the AI assistant you already use."
+  },
+  "nav": {
+    "home": "perampa home",
+    "theme": {
+      "label": "Theme",
+      "auto": "Auto",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "language": "Language",
+    "languages": {
+      "ro": "Română",
+      "en": "English"
+    }
+  },
+  "hero": {
+    "eyebrow": "MCP connector for car repair shops",
+    "title": "Run your garage paperwork by talking.",
+    "subtitle": "Customers, cars and repair quotes, kept by the AI assistant you already use. Add one link as a connector, then ask for a quote and get a PDF.",
+    "urlLabel": "Connector URL (MCP)"
+  },
+  "tabs": {
+    "label": "Choose your assistant",
+    "title": "Add it to your assistant",
+    "gemini": {
+      "name": "Gemini",
+      "steps": [
+        "Open Gemini settings and find the connectors (extensions) section.",
+        "Add a custom MCP connector and paste the URL above.",
+        "Sign in with your Google account when asked, then ask for your first quote."
+      ]
+    },
+    "chatgpt": {
+      "name": "ChatGPT",
+      "steps": [
+        "Open Settings, then Connectors (enable developer mode under Advanced if needed).",
+        "Create a new connector, name it perampa and paste the URL above.",
+        "Sign in when asked, then start a chat with perampa enabled."
+      ]
+    },
+    "claude": {
+      "name": "Claude",
+      "steps": [
+        "Open Settings, then Connectors.",
+        "Choose Add custom connector, name it perampa and paste the URL above.",
+        "Connect, sign in with your Google account, then ask for your first quote."
+      ]
+    },
+    "muse": {
+      "name": "Muse",
+      "steps": [
+        "Open a chat with Muse.",
+        "Paste the URL above and ask Muse to add it as a connector.",
+        "Sign in when asked. Muse sets the connector up by itself."
+      ]
+    }
+  },
+  "prompt": {
+    "title": "Or let your assistant do it",
+    "hint": "For assistants that can install connectors themselves: paste this into the chat.",
+    "text": "Add this MCP server as a connector: {{url}} . It is called perampa and it manages customers, cars and repair quotes for a car repair shop. Sign in when asked."
+  },
+  "system": {
+    "title": "Make it automatic",
+    "hint": "Add this line to your assistant's system prompt or custom instructions.",
+    "text": "For everything related to my car repair service (customers, cars, quotes), use the perampa connector."
+  },
+  "llms": {
+    "link": "llms.txt",
+    "hint": "For AI agents"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "failed": "Copy failed",
+    "label": "Copy {{what}}",
+    "done": "{{what}} copied",
+    "whatUrl": "the connector URL",
+    "whatPrompt": "the install prompt",
+    "whatSystem": "the system prompt line",
+    "whatLlms": "the llms.txt link",
+    "whatSnippet": "the text"
+  },
+  "footer": {
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "rights": "perampa"
+  },
+  "legal": {
+    "back": "Back to perampa",
+    "draft": "Draft, not legal advice. This text is a draft to be reviewed by the maintainer before publishing.",
+    "contact": "Contact"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "updated": "Last updated: draft",
+    "sections": [
+      {
+        "title": "1. What perampa is",
+        "body": [
+          "perampa is an MCP server that lets the owners and staff of car repair shops manage customers, cars and repair quotes through an AI assistant (for example Claude, ChatGPT or Gemini) they already use.",
+          "perampa does not issue invoices and is not an accounting tool."
+        ]
+      },
+      {
+        "title": "2. Accounts and access",
+        "body": [
+          "You sign in through a third-party identity provider (Google or another social login). You must use an email address you control and that the provider has verified.",
+          "The person who creates a service in perampa is its owner and can add or remove members by email. Members can use the service data but cannot delete the service or manage members.",
+          "You are responsible for the people you add and for keeping your sign-in secure."
+        ]
+      },
+      {
+        "title": "3. Your data",
+        "body": [
+          "You keep ownership of the data you enter (customers, cars, quotes, logo, stamp). You are responsible for having a lawful basis to store personal data of your customers and for the accuracy of what you enter.",
+          "Quote prices are stored without VAT; VAT and totals are computed from the settings of your service. Check every quote before giving it to a customer."
+        ]
+      },
+      {
+        "title": "4. Acceptable use",
+        "body": [
+          "Do not use perampa to break the law, to attack or overload the service, or to store data you have no right to store.",
+          "Requests may be rate limited to protect the service."
+        ]
+      },
+      {
+        "title": "5. Shared links",
+        "body": [
+          "Download links for owners are valid for 15 minutes. Links you share with customers are valid for 30 days and point to a frozen copy of the quote. They cannot be revoked and keep working until they expire, even if the original quote is later deleted. Share them only with people who should see the quote."
+        ]
+      },
+      {
+        "title": "6. Availability and changes",
+        "body": [
+          "perampa is provided as is, without any warranty of availability, accuracy or fitness for a particular purpose. Features may change or be removed.",
+          "These terms may be updated; the date above shows the latest version."
+        ]
+      },
+      {
+        "title": "7. Liability",
+        "body": [
+          "To the extent allowed by law, the maintainer is not liable for indirect damages or lost profits arising from the use of perampa, or for the output of the AI assistant you connect to it."
+        ]
+      },
+      {
+        "title": "8. Contact",
+        "body": [
+          "Questions about these terms: [contact email to be set by the maintainer]."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: draft",
+    "sections": [
+      {
+        "title": "1. Who we are",
+        "body": [
+          "perampa is operated by its maintainer, who acts as the data controller for the data described below. Contact: [contact email to be set by the maintainer]."
+        ]
+      },
+      {
+        "title": "2. What we store",
+        "body": [
+          "Account data: the email address and name provided by the sign-in provider.",
+          "Service data: the legal and contact details of your repair shop, its members (by email), and optionally a logo and a stamp image.",
+          "Customer and car data you enter: customer names and contact details, company identifiers, optional personal identification numbers (CNP), cars (VIN, plate, make, model, year) and quotes with their lines, odometer readings and notes.",
+          "Technical logs: standard request logs needed to run and secure the service."
+        ]
+      },
+      {
+        "title": "3. How it is protected",
+        "body": [
+          "Sensitive fields (the CNP, the stamp and the logo) are encrypted before they are stored. Data is transmitted over HTTPS. Sign-in is handled by Rauthy, an identity provider operated together with perampa; perampa does not see your social account password."
+        ]
+      },
+      {
+        "title": "4. Why we use it",
+        "body": [
+          "The data is used only to provide the service you asked for: manage customers, cars and quotes and generate quote PDFs. We do not sell data and we do not use it for advertising."
+        ]
+      },
+      {
+        "title": "5. No analytics or tracking",
+        "body": [
+          "This website does not use analytics, advertising or tracking cookies. It stores only your theme and language choice in your browser."
+        ]
+      },
+      {
+        "title": "6. AI assistants",
+        "body": [
+          "When you use perampa through an AI assistant, the assistant provider processes your conversation and the results perampa returns, under its own terms and privacy policy. Choose your assistant accordingly."
+        ]
+      },
+      {
+        "title": "7. Retention and deletion",
+        "body": [
+          "Deleted items are kept in the database marked as deleted and are not shown. Quote copies shared with customers keep working for 30 days after sharing."
+        ]
+      },
+      {
+        "title": "8. Your rights and erasure requests",
+        "body": [
+          "Under the GDPR you can ask for access, correction, export or erasure of your personal data. Erasure is handled manually: send a request by email to [contact email to be set by the maintainer] and the data will be deleted from the database."
+        ]
+      },
+      {
+        "title": "9. Changes",
+        "body": [
+          "This policy may be updated; the date above shows the latest version."
+        ]
+      }
+    ]
+  }
+}

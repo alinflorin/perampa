@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+#
+# Development image for Tilt (build context: repository root). Runs on the same port as production (8080), so the
+# chart's Service, Ingress and probes work unchanged.
+#   - cargo watch rebuilds and restarts the server when src/ or migrations/ change (Tilt live_update syncs the files),
+#   - vite build --watch rebuilds landing/dist, which the server serves as STATIC_DIR.
+# The first build inside the container takes a few minutes.
+
+FROM node:26-trixie-slim AS node
+
+FROM rust:1-trixie
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends cmake clang pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Node.js (for the landing page watch build) copied from the official image; same Debian release, same glibc.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+RUN cargo install cargo-watch --locked
+
+RUN useradd --uid 1000 --create-home --shell /bin/bash dev \
+    && mkdir /app && chown 1000:1000 /app
+WORKDIR /app
+USER 1000:1000
+ENV CARGO_HOME=/app/.cargo \
+    PATH=/app/.cargo/bin:/usr/local/cargo/bin:$PATH \
+    CARGO_INCREMENTAL=1 \
+    SQLX_OFFLINE=true \
+    PORT=8080 \
+    STATIC_DIR=/app/landing/dist \
+    RUST_LOG=info,perampa=debug
+
+# Dependency layers: only rebuilt when the manifests change.
+COPY --chown=1000:1000 Cargo.toml Cargo.lock ./
+RUN mkdir src && echo 'fn main() {}' > src/main.rs && cargo build && rm -rf src
+COPY --chown=1000:1000 landing/package.json landing/package-lock.json ./landing/
+RUN cd landing && npm ci
+
+COPY --chown=1000:1000 . .
+# COPY keeps old mtimes: without this cargo may think the dummy build is fresh and run an empty main.
+RUN touch src/main.rs
+
+EXPOSE 8080
+CMD ["/app/scripts/dev-start.sh"]

@@ -1,0 +1,20 @@
+{{- if and .Values.rauthy.enabled .Values.rauthy.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rauthy-data
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "perampa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rauthy
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.rauthy.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.rauthy.persistence.size }}
+{{- end }}
