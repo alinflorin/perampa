@@ -77,6 +77,10 @@ rauthy:
     microsoft:
       clientId: ""
       clientSecret: ""
+    # Sign in with Facebook (Meta app, use case "Authenticate and request data from users with Facebook Login").
+    facebook:
+      clientId: ""
+      clientSecret: ""
   # Small volume for Hiqlite (Rauthy's internal cache and Raft state; the data itself is in PostgreSQL).
   persistence:
     enabled: true

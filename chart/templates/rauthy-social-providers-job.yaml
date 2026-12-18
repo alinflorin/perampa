@@ -3,7 +3,8 @@
 {{- $claude := and $sp.claude.clientId $sp.claude.clientSecret }}
 {{- $github := and $sp.github.clientId $sp.github.clientSecret }}
 {{- $microsoft := and $sp.microsoft.clientId $sp.microsoft.clientSecret }}
-{{- if and .Values.rauthy.enabled (or $google $claude $github $microsoft) }}
+{{- $facebook := and $sp.facebook.clientId $sp.facebook.clientSecret }}
+{{- if and .Values.rauthy.enabled (or $google $claude $github $microsoft $facebook) }}
 {{- /*
 Reconciles the upstream auth providers ("social login") in Rauthy through its API (Rauthy cannot take upstream providers
 from its config file). Runs after every install and upgrade but only writes when a provider is missing or differs from the
@@ -64,6 +65,12 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: MICROSOFT_CLIENT_ID}}
             - name: MICROSOFT_CLIENT_SECRET
               valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: MICROSOFT_CLIENT_SECRET}}
+            {{- end }}
+            {{- if $facebook }}
+            - name: FACEBOOK_CLIENT_ID
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: FACEBOOK_CLIENT_ID}}
+            - name: FACEBOOK_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: {{ include "perampa.secretName" . }}, key: FACEBOOK_CLIENT_SECRET}}
             {{- end }}
           command: [sh, -ec]
           args:
@@ -189,6 +196,22 @@ spec:
                 use_pkce: true, client_secret_basic: false, client_secret_post: true,
                 auto_onboarding: true, auto_link: true, hide_login: false,
                 client_id: $id, client_secret: $secret, scope: "openid profile email"
+              }')" || status=1
+              {{- end }}
+              {{- if $facebook }}
+
+              # Facebook Login (Meta). Meta documents OIDC support for the web flow (issuer https://www.facebook.com, scopes
+              # openid email public_profile); endpoints written from memory, not verified against a live Rauthy.
+              reconcile Facebook "$(jq -n --arg id "$FACEBOOK_CLIENT_ID" --arg secret "$FACEBOOK_CLIENT_SECRET" '{
+                name: "Facebook", typ: "oidc", enabled: true,
+                issuer: "https://www.facebook.com",
+                authorization_endpoint: "https://www.facebook.com/dialog/oauth",
+                token_endpoint: "https://graph.facebook.com/oauth/access_token",
+                userinfo_endpoint: "https://graph.facebook.com/me?fields=id,name,email",
+                jwks_endpoint: "https://www.facebook.com/.well-known/oauth/openid/jwks/",
+                use_pkce: true, client_secret_basic: false, client_secret_post: true,
+                auto_onboarding: true, auto_link: true, hide_login: false,
+                client_id: $id, client_secret: $secret, scope: "openid email public_profile"
               }')" || status=1
               {{- end }}
 

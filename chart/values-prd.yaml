@@ -34,5 +34,8 @@ rauthy:
     microsoft:
       clientId: "${MICROSOFT_CLIENT_ID}"
       clientSecret: "${MICROSOFT_CLIENT_SECRET}"
+    facebook:
+      clientId: "${FACEBOOK_CLIENT_ID}"
+      clientSecret: "${FACEBOOK_CLIENT_SECRET}"
   persistence:
     size: 256Mi
