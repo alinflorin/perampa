@@ -28,5 +28,8 @@ rauthy:
     claude:
       clientId: "${CLAUDE_CLIENT_ID}"
       clientSecret: "${CLAUDE_CLIENT_SECRET}"
+    github:
+      clientId: "${GH_CLIENT_ID}"
+      clientSecret: "${GH_CLIENT_SECRET}"
   persistence:
     size: 256Mi

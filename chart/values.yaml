@@ -69,6 +69,10 @@ rauthy:
     claude:
       clientId: ""
       clientSecret: ""
+    # Sign in with GitHub (plain OAuth2, Rauthy type "github"). Needs a GitHub OAuth App (Developer settings), one per environment.
+    github:
+      clientId: ""
+      clientSecret: ""
   # Small volume for Hiqlite (Rauthy's internal cache and Raft state; the data itself is in PostgreSQL).
   persistence:
     enabled: true
