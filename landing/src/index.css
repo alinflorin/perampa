@@ -109,6 +109,15 @@
   mask-image: radial-gradient(ellipse at 50% 40%, black 10%, transparent 75%);
 }
 
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rise {
     from {
@@ -133,6 +142,25 @@
     60% { transform: scale(1.15); }
     100% { transform: scale(1); }
   }
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes dot {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(40%); }
+    to { opacity: 1; transform: none; }
+  }
+  .sheet-in { animation: sheet-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .msg-in { animation: msg-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .dot { animation: dot 1s ease-in-out infinite; }
+  .caret { animation: caret 1s steps(1) infinite; }
   .rise {
     animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--i, 0) * 80ms);

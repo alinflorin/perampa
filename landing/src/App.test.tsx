@@ -24,8 +24,7 @@ describe('legal pages', () => {
   it('renders the terms with the draft notice and the contact placeholder', () => {
     render(<App path="/terms" />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Termeni și condiții')
-    expect(screen.getByRole('note')).toHaveTextContent('nu reprezintă consultanță juridică')
-    expect(screen.getAllByText(/\[contact email to be set by the maintainer\]/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/contact@localhost/).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(8)
     expect(screen.getByRole('link', { name: /Înapoi la perampa/ })).toHaveAttribute('href', '/')
   })

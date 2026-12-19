@@ -29,25 +29,25 @@
     "gemini": {
       "name": "Gemini",
       "steps": [
-        "Deschide setările Gemini și caută secțiunea de conectori (extensii).",
-        "Adaugă un conector MCP personalizat și lipește URL-ul de mai sus.",
-        "Autentifică-te cu contul Google când ești întrebat, apoi cere primul deviz."
+        "Deschide Gemini, apoi Customize în meniul din stânga și fila Connectors.",
+        "Apasă + Custom, lipește URL-ul de mai sus în „MCP Server URL” și apasă Next.",
+        "Autentifică-te sau creează-ți un cont gratuit perampa."
       ]
     },
     "chatgpt": {
       "name": "ChatGPT",
       "steps": [
-        "Deschide Settings, apoi Connectors (activează modul developer din Advanced, dacă e nevoie).",
-        "Creează un conector nou, numește-l perampa și lipește URL-ul de mai sus.",
-        "Autentifică-te când ești întrebat, apoi pornește o conversație cu perampa activat."
+        "Deschide ChatGPT, apoi Plugins în meniul din stânga.",
+        "Apasă Add, apoi Add custom MCP server. Numește-l perampa, lipește URL-ul de mai sus la Connection (Server URL), lasă Authentication pe OAuth, bifează „I understand and want to continue” și apasă Create as a plugin.",
+        "Autentifică-te sau creează-ți un cont gratuit perampa."
       ]
     },
     "claude": {
       "name": "Claude",
       "steps": [
-        "Deschide Settings, apoi Connectors.",
-        "Alege Add custom connector, numește-l perampa și lipește URL-ul de mai sus.",
-        "Conectează-te, autentifică-te cu contul Google, apoi cere primul deviz."
+        "Deschide Claude, apoi Plugins în meniul din stânga.",
+        "Apasă Add (sus dreapta), apoi Add custom connector, lipește URL-ul de mai sus și apasă Continue.",
+        "Autentifică-te sau creează-ți un cont gratuit perampa."
       ]
     },
     "muse": {
@@ -55,7 +55,7 @@
       "steps": [
         "Deschide o conversație cu Muse.",
         "Lipește URL-ul de mai sus și roagă-l pe Muse să-l adauge ca conector.",
-        "Autentifică-te când ești întrebat. Muse configurează singur conectorul."
+        "Autentifică-te sau creează-ți un cont gratuit perampa."
       ]
     }
   },
@@ -85,6 +85,87 @@
     "whatLlms": "linkul llms.txt",
     "whatSnippet": "textul"
   },
+  "demo": {
+    "label": "Exemplu animat: proprietarul unui service cere un deviz unui agent AI. Agentul creează clientul, mașina și devizul, apoi returnează un PDF și un link pentru client.",
+    "agent": "Agent",
+    "placeholder": "Mesaj",
+    "typing": "Agentul scrie",
+    "u1": "Fă un deviz pentru o Dacia Logan 2015, B 123 ABC, 182.000 km: schimb de ulei, 4,5 l ulei 5W-30 la 38 lei, un filtru de ulei la 45 lei și o oră de manoperă la 150 lei",
+    "a1": "E un client nou? Dacă da, trimite-mi datele lui și VIN-ul mașinii.",
+    "u2": "Da, nou. Marian Ionescu, telefon 0722 123 456. VIN UU1LSDADH5X123456",
+    "a2": "Gata: clientul, mașina și devizul DEV 005 sunt create. Total fără TVA: 366,00 lei.",
+    "u4": "Acum un link pe care să i-l dau clientului",
+    "a4": "Linkul pentru client e valabil 30 de zile.",
+    "quote": {
+      "title": "DEV 005 · Marian Ionescu",
+      "meta": "B 123 ABC · 182.000 km",
+      "lines": [
+        {
+          "name": "Ulei motor 5W-30",
+          "detail": "4,5 l × 38,00",
+          "price": "171,00"
+        },
+        {
+          "name": "Filtru ulei",
+          "detail": "1 buc × 45,00",
+          "price": "45,00"
+        },
+        {
+          "name": "Manoperă",
+          "detail": "1 h × 150,00",
+          "price": "150,00"
+        }
+      ],
+      "net": "Fără TVA",
+      "netValue": "366,00 lei",
+      "vat": "TVA 21%",
+      "vatValue": "76,86 lei",
+      "gross": "Total",
+      "grossValue": "442,86 lei"
+    },
+    "pdf": {
+      "name": "DEV 005_Marian Ionescu_B123ABC_2026-12-19.pdf",
+      "meta": "PDF · A4"
+    },
+    "link": {
+      "title": "Link pentru client",
+      "meta": "Valabil 30 de zile"
+    },
+    "cta": {
+      "title": "Gata pentru service-ul tău?",
+      "text": "Adaugă linkul ca conector personalizat în Claude, ChatGPT sau Gemini. Durează un minut.",
+      "steps": "Vezi pașii",
+      "replay": "Din nou"
+    },
+    "u3": "Trimite-mi devizul ca PDF",
+    "a3": "PDF-ul e gata. Linkul e valabil 15 minute.",
+    "u5": "Ce devize am scos ieri?",
+    "a5": "Ieri ai scos 4 devize:",
+    "list": {
+      "rows": [
+        {
+          "no": "DEV 004",
+          "customer": "Ionuț Pop",
+          "car": "Skoda Octavia · CJ 45 XYZ"
+        },
+        {
+          "no": "DEV 003",
+          "customer": "Elena Dumitru",
+          "car": "Renault Clio · B 77 RUN"
+        },
+        {
+          "no": "DEV 002",
+          "customer": "Andrei Stoica",
+          "car": "Ford Focus · IF 09 MTR"
+        },
+        {
+          "no": "DEV 001",
+          "customer": "Ștefan Radu",
+          "car": "VW Golf · B 210 ZAP"
+        }
+      ]
+    }
+  },
   "footer": {
     "terms": "Termeni și condiții",
     "privacy": "Politica de confidențialitate",
@@ -92,12 +173,11 @@
   },
   "legal": {
     "back": "Înapoi la perampa",
-    "draft": "Ciornă, nu reprezintă consultanță juridică. Acest text este o ciornă care trebuie verificată de administrator înainte de publicare.",
     "contact": "Contact"
   },
   "terms": {
     "title": "Termeni și condiții",
-    "updated": "Ultima actualizare: ciornă",
+    "updated": "Ultima actualizare: 19 decembrie 2026",
     "sections": [
       {
         "title": "1. Ce este perampa",
@@ -144,25 +224,25 @@
       {
         "title": "7. Răspundere",
         "body": [
-          "În limita permisă de lege, administratorul nu răspunde pentru daune indirecte sau profit nerealizat rezultate din folosirea perampa, nici pentru răspunsurile asistentului AI pe care îl conectezi."
+          "În limita permisă de lege, {{name}} nu răspunde pentru daune indirecte sau profit nerealizat rezultate din folosirea perampa, nici pentru răspunsurile asistentului AI pe care îl conectezi."
         ]
       },
       {
         "title": "8. Contact",
         "body": [
-          "Întrebări despre acești termeni: [contact email to be set by the maintainer]."
+          "Întrebări despre acești termeni: {{email}}."
         ]
       }
     ]
   },
   "privacy": {
     "title": "Politica de confidențialitate",
-    "updated": "Ultima actualizare: ciornă",
+    "updated": "Ultima actualizare: 19 decembrie 2026",
     "sections": [
       {
         "title": "1. Cine suntem",
         "body": [
-          "perampa este operat de administratorul său, care este operator de date pentru datele descrise mai jos. Contact: [contact email to be set by the maintainer]."
+          "perampa este operat de {{name}}, care este operator de date pentru datele descrise mai jos. Contact: {{email}}."
         ]
       },
       {
@@ -207,7 +287,7 @@
       {
         "title": "8. Drepturile tale și cereri de ștergere",
         "body": [
-          "Conform GDPR poți cere acces, rectificare, export sau ștergerea datelor tale personale. Ștergerea se face manual: trimite o cerere pe email la [contact email to be set by the maintainer] iar datele vor fi șterse din baza de date."
+          "Conform GDPR poți cere acces, rectificare, export sau ștergerea datelor tale personale. Ștergerea se face manual: trimite o cerere pe email la {{email}} iar datele vor fi șterse din baza de date."
         ]
       },
       {

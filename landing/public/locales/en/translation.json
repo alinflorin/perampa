@@ -29,25 +29,25 @@
     "gemini": {
       "name": "Gemini",
       "steps": [
-        "Open Gemini settings and find the connectors (extensions) section.",
-        "Add a custom MCP connector and paste the URL above.",
-        "Sign in with your Google account when asked, then ask for your first quote."
+        "Open Gemini, then Customize in the left menu and the Connectors tab.",
+        "Click + Custom, paste the URL above in “MCP Server URL” and click Next.",
+        "Sign in or create a free perampa account."
       ]
     },
     "chatgpt": {
       "name": "ChatGPT",
       "steps": [
-        "Open Settings, then Connectors (enable developer mode under Advanced if needed).",
-        "Create a new connector, name it perampa and paste the URL above.",
-        "Sign in when asked, then start a chat with perampa enabled."
+        "Open ChatGPT, then Plugins in the left menu.",
+        "Click Add, then Add custom MCP server. Name it perampa, paste the URL above under Connection (Server URL), keep Authentication on OAuth, tick “I understand and want to continue” and click Create as a plugin.",
+        "Sign in or create a free perampa account."
       ]
     },
     "claude": {
       "name": "Claude",
       "steps": [
-        "Open Settings, then Connectors.",
-        "Choose Add custom connector, name it perampa and paste the URL above.",
-        "Connect, sign in with your Google account, then ask for your first quote."
+        "Open Claude, then Plugins in the left menu.",
+        "Click Add (top right), then Add custom connector, paste the URL above and click Continue.",
+        "Sign in or create a free perampa account."
       ]
     },
     "muse": {
@@ -55,7 +55,7 @@
       "steps": [
         "Open a chat with Muse.",
         "Paste the URL above and ask Muse to add it as a connector.",
-        "Sign in when asked. Muse sets the connector up by itself."
+        "Sign in or create a free perampa account."
       ]
     }
   },
@@ -85,6 +85,87 @@
     "whatLlms": "the llms.txt link",
     "whatSnippet": "the text"
   },
+  "demo": {
+    "label": "Animated example: a repair shop owner asks an AI agent for a quote. The agent creates the customer, the car and the quote, then returns a PDF and a link for the customer.",
+    "agent": "Agent",
+    "placeholder": "Message",
+    "typing": "Agent is typing",
+    "u1": "Make a quote for a Dacia Logan 2015, B 123 ABC, 182,000 km: oil change, 4.5 l of 5W-30 oil at 38 lei, an oil filter at 45 lei and 1 hour of labour at 150 lei",
+    "a1": "Is this a new customer? If so, send me their details and the car's VIN.",
+    "u2": "Yes, new. Marian Ionescu, phone 0722 123 456. VIN UU1LSDADH5X123456",
+    "a2": "Done: customer, car and quote DEV 005 are created. Total without VAT: 366.00 lei.",
+    "u4": "Now a link I can give to the customer",
+    "a4": "The customer link is valid for 30 days.",
+    "quote": {
+      "title": "DEV 005 · Marian Ionescu",
+      "meta": "B 123 ABC · 182,000 km",
+      "lines": [
+        {
+          "name": "Engine oil 5W-30",
+          "detail": "4.5 l × 38.00",
+          "price": "171.00"
+        },
+        {
+          "name": "Oil filter",
+          "detail": "1 pc × 45.00",
+          "price": "45.00"
+        },
+        {
+          "name": "Labour",
+          "detail": "1 h × 150.00",
+          "price": "150.00"
+        }
+      ],
+      "net": "Net",
+      "netValue": "366.00 lei",
+      "vat": "VAT 21%",
+      "vatValue": "76.86 lei",
+      "gross": "Total",
+      "grossValue": "442.86 lei"
+    },
+    "pdf": {
+      "name": "DEV 005_Marian Ionescu_B123ABC_2026-12-19.pdf",
+      "meta": "PDF · A4"
+    },
+    "link": {
+      "title": "Customer link",
+      "meta": "Valid 30 days"
+    },
+    "cta": {
+      "title": "Ready for your own garage?",
+      "text": "Add this link as a custom connector in Claude, ChatGPT or Gemini. It takes a minute.",
+      "steps": "See the steps",
+      "replay": "Replay"
+    },
+    "u3": "Send me the quote as a PDF",
+    "a3": "The PDF is ready. The link is valid for 15 minutes.",
+    "u5": "What quotes did I issue yesterday?",
+    "a5": "You issued 4 quotes yesterday:",
+    "list": {
+      "rows": [
+        {
+          "no": "DEV 004",
+          "customer": "Ionuț Pop",
+          "car": "Skoda Octavia · CJ 45 XYZ"
+        },
+        {
+          "no": "DEV 003",
+          "customer": "Elena Dumitru",
+          "car": "Renault Clio · B 77 RUN"
+        },
+        {
+          "no": "DEV 002",
+          "customer": "Andrei Stoica",
+          "car": "Ford Focus · IF 09 MTR"
+        },
+        {
+          "no": "DEV 001",
+          "customer": "Ștefan Radu",
+          "car": "VW Golf · B 210 ZAP"
+        }
+      ]
+    }
+  },
   "footer": {
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
@@ -92,12 +173,11 @@
   },
   "legal": {
     "back": "Back to perampa",
-    "draft": "Draft, not legal advice. This text is a draft to be reviewed by the maintainer before publishing.",
     "contact": "Contact"
   },
   "terms": {
     "title": "Terms of Service",
-    "updated": "Last updated: draft",
+    "updated": "Last updated: December 19, 2026",
     "sections": [
       {
         "title": "1. What perampa is",
@@ -144,25 +224,25 @@
       {
         "title": "7. Liability",
         "body": [
-          "To the extent allowed by law, the maintainer is not liable for indirect damages or lost profits arising from the use of perampa, or for the output of the AI assistant you connect to it."
+          "To the extent allowed by law, {{name}} is not liable for indirect damages or lost profits arising from the use of perampa, or for the output of the AI assistant you connect to it."
         ]
       },
       {
         "title": "8. Contact",
         "body": [
-          "Questions about these terms: [contact email to be set by the maintainer]."
+          "Questions about these terms: {{email}}."
         ]
       }
     ]
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: draft",
+    "updated": "Last updated: December 19, 2026",
     "sections": [
       {
         "title": "1. Who we are",
         "body": [
-          "perampa is operated by its maintainer, who acts as the data controller for the data described below. Contact: [contact email to be set by the maintainer]."
+          "perampa is operated by {{name}}, which acts as the data controller for the data described below. Contact: {{email}}."
         ]
       },
       {
@@ -207,7 +287,7 @@
       {
         "title": "8. Your rights and erasure requests",
         "body": [
-          "Under the GDPR you can ask for access, correction, export or erasure of your personal data. Erasure is handled manually: send a request by email to [contact email to be set by the maintainer] and the data will be deleted from the database."
+          "Under the GDPR you can ask for access, correction, export or erasure of your personal data. Erasure is handled manually: send a request by email to {{email}} and the data will be deleted from the database."
         ]
       },
       {
