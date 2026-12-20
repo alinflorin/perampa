@@ -181,13 +181,18 @@ fn page(title: &str, body: &str) -> Response {
     ([(header::CACHE_CONTROL, "no-store"), (header::REFERRER_POLICY, "no-referrer")], Html(html)).into_response()
 }
 
-fn token_kind(st: &AppState, token: &str) -> Option<(&'static str, uuid::Uuid)> {
-    ["stamp", "logo"].into_iter().find_map(|k| st.crypto.verify_link(token, k).map(|id| (k, id)))
+async fn token_kind(st: &AppState, token: &str) -> Option<(&'static str, uuid::Uuid)> {
+    for k in ["stamp", "logo"] {
+        if let Ok(Some(id)) = crate::links::resolve(&st.pool, k, token).await {
+            return Some((k, id));
+        }
+    }
+    None
 }
 
 async fn upload_page(State(st): State<AppState>, headers: HeaderMap, Path(token): Path<String>) -> Response {
     let ro = is_romanian(&headers);
-    let Some((kind, _)) = token_kind(&st, &token) else {
+    let Some((kind, _)) = token_kind(&st, &token).await else {
         let t = upload_text(ro, "stamp");
         let mut r = page(t.title, &format!("<h1>{}</h1>", t.invalid));
         *r.status_mut() = StatusCode::GONE;
@@ -205,7 +210,7 @@ async fn upload_page(State(st): State<AppState>, headers: HeaderMap, Path(token)
 
 async fn upload_submit(State(st): State<AppState>, headers: HeaderMap, Path(token): Path<String>, mut multipart: Multipart) -> Response {
     let ro = is_romanian(&headers);
-    let Some((kind, service_id)) = token_kind(&st, &token) else {
+    let Some((kind, service_id)) = token_kind(&st, &token).await else {
         let mut r = page("perampa", &format!("<p>{}</p>", upload_text(ro, "stamp").invalid));
         *r.status_mut() = StatusCode::GONE;
         return r;
@@ -294,7 +299,7 @@ async fn pdf_response(st: &AppState, doc: QuoteDoc, disposition: &str) -> Respon
 }
 
 async fn download(State(st): State<AppState>, Path(token): Path<String>) -> Response {
-    let Some(id) = st.crypto.verify_link(&token, "pdf") else { return (StatusCode::GONE, "This link has expired or is not valid.").into_response() };
+    let Some(id) = crate::links::resolve(&st.pool, "pdf", &token).await.ok().flatten() else { return (StatusCode::GONE, "This link has expired or is not valid.").into_response() };
     match load_doc(&st, id).await {
         Ok(Some((doc, _))) => pdf_response(&st, doc, "attachment").await,
         Ok(None) => (StatusCode::NOT_FOUND, "The quote no longer exists.").into_response(),
@@ -306,7 +311,7 @@ async fn download(State(st): State<AppState>, Path(token): Path<String>) -> Resp
 }
 
 async fn share(State(st): State<AppState>, Path(token): Path<String>) -> Response {
-    let Some(id) = st.crypto.verify_link(&token, "share") else { return (StatusCode::GONE, "This link has expired or is not valid.").into_response() };
+    let Some(id) = crate::links::resolve(&st.pool, "share", &token).await.ok().flatten() else { return (StatusCode::GONE, "This link has expired or is not valid.").into_response() };
     match load_snapshot(&st, id).await {
         Ok(Some(doc)) => pdf_response(&st, doc, "inline").await,
         Ok(None) => (StatusCode::NOT_FOUND, "Not found.").into_response(),

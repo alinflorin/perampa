@@ -6,6 +6,7 @@ mod cli;
 mod config;
 mod crypto;
 mod images;
+mod links;
 mod mcp;
 mod money;
 mod pdf;

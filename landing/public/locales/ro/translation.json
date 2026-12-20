@@ -86,7 +86,7 @@
     "whatSnippet": "textul"
   },
   "demo": {
-    "label": "Exemplu animat: proprietarul unui service cere un deviz unui agent AI. Agentul creează clientul, mașina și devizul, apoi returnează un PDF și un link pentru client.",
+    "label": "Exemplu animat: proprietarul unui service își adaugă logo-ul printr-un link temporar și un coleg în service, apoi cere un deviz unui agent AI. Agentul creează clientul, mașina și devizul, returnează un PDF și un link pentru client și găsește oricând un număr de telefon.",
     "agent": "Agent",
     "placeholder": "Mesaj",
     "typing": "Agentul scrie",
@@ -164,6 +164,23 @@
           "car": "VW Golf · B 210 ZAP"
         }
       ]
+    },
+    "u6": "Vreau să adaug logo-ul service-ului meu",
+    "a6": "Deschide linkul de pe telefon și fă o poză logo-ului, sau alege un fișier. Linkul e valabil 15 minute.",
+    "u7": "Gata, l-am încărcat. Adaugă-l și pe colegul meu, coleg@service.ro, în service",
+    "a7": "Gata: coleg@service.ro e acum membru al service-ului. Are acces imediat ce se autentifică cu acest email.",
+    "u8": "Dă-mi numărul de telefon al lui Popescu Ionel",
+    "a8": "Iată datele lui Popescu Ionel:",
+    "upload": {
+      "title": "Încărcare logo",
+      "meta": "Valabil 15 minute"
+    },
+    "member": {
+      "role": "Membru"
+    },
+    "contact": {
+      "name": "Popescu Ionel",
+      "phone": "0721 555 019"
     }
   },
   "footer": {

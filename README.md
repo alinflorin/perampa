@@ -7,7 +7,7 @@ An MCP server that helps car repair shop owners (Romania first) manage customers
 - Multi-tenant: a user can own or join several *services* (repair shops). The first one is the default.
 - Customers (individuals or companies, with Romanian legal fields) and their cars (VIN and plate).
 - Quotes with parts and labour, units of measure, discounts per line and in total, VAT (on by default, configurable), automatic numbering (default prefix `DEV`), editable at any time.
-- Quote PDFs generated on the fly. Download links last 15 minutes; shareable customer links last 30 days and show a frozen snapshot.
+- Quote PDFs generated on the fly. Download links last 15 minutes; shareable customer links last 30 days by default (configurable per link) and show a frozen snapshot. Links are short 10-character codes stored in the database.
 - Optional line item catalog, per service.
 - Service settings: legal data, contact data, terms and conditions, stamp image, logo, currency (RON by default), PDF language (Romanian or English).
 - A simple landing page (Romanian and English, light, dark and automatic themes) with the connector URL, short setup steps for Gemini, ChatGPT, Claude and Muse, a ready-made prompt for agents that can install their own connector, a link to `/llms.txt`, footer links to Terms of Service and Privacy Policy pages, and a suggested line for the user's agent instructions so it uses perampa for everything about their repair shop.

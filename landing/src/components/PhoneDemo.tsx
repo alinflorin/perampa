@@ -1,17 +1,21 @@
-import { ArrowUp, Check, FileText, Link2, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowUp, Check, FileText, Link2, Phone, RotateCcw, Sparkles, Upload, UserPlus } from 'lucide-react'
 import { CopyField } from '@/components/CopyField'
 import { Button } from '@/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getBaseUrl } from '@/lib/base-url'
 
-type Card = 'quote' | 'pdf' | 'link' | 'list'
+type Card = 'quote' | 'pdf' | 'link' | 'list' | 'upload' | 'member' | 'contact'
 export type Step =
-  | { who: 'user'; key: 'u1' | 'u2' | 'u3' | 'u4' | 'u5' }
-  | { who: 'agent'; key: 'a1' | 'a2' | 'a3' | 'a4' | 'a5'; tools?: string[]; card?: Card }
+  | { who: 'user'; key: 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'u7' | 'u8' }
+  | { who: 'agent'; key: 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8'; tools?: string[]; card?: Card }
 
 /** The conversation, in order. Texts live in the translations under "demo". */
 export const SCRIPT: Step[] = [
+  { who: 'user', key: 'u6' },
+  { who: 'agent', key: 'a6', tools: ['logo upload-link'], card: 'upload' },
+  { who: 'user', key: 'u7' },
+  { who: 'agent', key: 'a7', tools: ['members add'], card: 'member' },
   { who: 'user', key: 'u1' },
   { who: 'agent', key: 'a1' },
   { who: 'user', key: 'u2' },
@@ -22,6 +26,8 @@ export const SCRIPT: Step[] = [
   { who: 'agent', key: 'a4', tools: ['quotes share'], card: 'link' },
   { who: 'user', key: 'u5' },
   { who: 'agent', key: 'a5', tools: ['quotes list'], card: 'list' },
+  { who: 'user', key: 'u8' },
+  { who: 'agent', key: 'a8', tools: ['customers list'], card: 'contact' },
 ]
 
 const TYPE_MS = 18
@@ -73,6 +79,30 @@ function CardView({ card }: { card: Card }) {
       </div>
     )
   }
+  if (card === 'upload') {
+    const host = getBaseUrl().replace(/^https?:\/\//, '')
+    return (
+      <div className={box}>
+        <p className="mb-1 flex items-center gap-1.5 font-bold"><Upload className="size-3.5 text-accent-text" aria-hidden />{t('demo.upload.title')}</p>
+        <p className="break-all font-mono text-[10px]">{host}/upload/k7q2m9x4tz</p>
+        <p className="text-muted-foreground">{t('demo.upload.meta')}</p>
+      </div>
+    )
+  }
+  if (card === 'member')
+    return (
+      <div className={box + ' flex items-center gap-2'}>
+        <UserPlus className="size-6 shrink-0 text-accent-text" aria-hidden />
+        <span className="min-w-0"><span className="block break-all font-semibold">coleg@service.ro</span><span className="text-muted-foreground">{t('demo.member.role')}</span></span>
+      </div>
+    )
+  if (card === 'contact')
+    return (
+      <div className={box + ' flex items-center gap-2'}>
+        <Phone className="size-6 shrink-0 text-accent-text" aria-hidden />
+        <span className="min-w-0"><span className="block font-semibold">{t('demo.contact.name')}</span><span className="font-mono">{t('demo.contact.phone')}</span></span>
+      </div>
+    )
   if (card === 'pdf')
     return (
       <div className={box + ' flex items-center gap-2'}>

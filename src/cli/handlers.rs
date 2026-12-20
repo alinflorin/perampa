@@ -1,6 +1,6 @@
 //! Command implementations.
 
-use chrono::SecondsFormat;
+use chrono::{Duration, SecondsFormat};
 use rust_decimal::Decimal;
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -12,6 +12,7 @@ use super::parse::Parsed;
 use super::query::{self, cond, Bind, ListSpec};
 use super::quotes::{load_doc, parse_lines, LineIn};
 use super::Ctx;
+use crate::links;
 use crate::money::Discount;
 use crate::util::norm_email;
 
@@ -28,6 +29,24 @@ pub struct Svc {
 
 fn opt<'a>(p: &'a Parsed, k: &str) -> Option<&'a str> {
     p.opts.get(k).map(String::as_str)
+}
+
+fn num_opt(p: &Parsed, k: &str) -> R<Option<f64>> {
+    match opt(p, k).map(str::trim).filter(|s| !s.is_empty()) {
+        None => Ok(None),
+        Some(v) => v.parse::<f64>().map(Some).map_err(|_| CliError::new(format!("--{k} must be a number, got '{v}'"))),
+    }
+}
+
+/// Adds `not_set` (the optional fields the user left out) to a create result, so the agent can
+/// mention them once after the fact instead of asking about them up front.
+fn with_not_set(mut v: Value, p: &Parsed, fields: &[&str]) -> Value {
+    let missing: Vec<&str> = fields.iter().copied().filter(|k| opt(p, k).and_then(clean_opt).is_none()).collect();
+    if let Value::Object(m) = &mut v {
+        m.insert("not_set".into(), json!(missing));
+        m.insert("not_set_note".into(), json!("Optional fields left empty. Do not ask about them now; at most mention once, briefly, that they can be added later."));
+    }
+    v
 }
 
 fn need<'a>(p: &'a Parsed, k: &str) -> R<&'a str> {
@@ -348,7 +367,8 @@ async fn services_create(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
         .bind(id)
         .execute(&ctx.st.pool)
         .await?;
-    service_json(ctx, id).await
+    let v = service_json(ctx, id).await?;
+    Ok(with_not_set(v, p, &["legal-name", "cui", "reg-no", "address", "phone", "email", "terms"]))
 }
 
 async fn services_update(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
@@ -514,7 +534,9 @@ async fn customers_create(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
     .bind(&ctx.email)
     .fetch_one(&ctx.st.pool)
     .await?;
-    customers_get(ctx, &Parsed { cmd: p.cmd, positional: vec![id.to_string()], opts: Default::default() }).await
+    let v = customers_get(ctx, &Parsed { cmd: p.cmd, positional: vec![id.to_string()], opts: Default::default() }).await?;
+    let optional: &[&str] = if kind == "company" { &["cui", "reg-no", "address", "phone", "email"] } else { &["cnp", "address", "phone", "email"] };
+    Ok(with_not_set(v, p, optional))
 }
 
 async fn customers_update(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
@@ -820,7 +842,8 @@ async fn quotes_create(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
     .await?;
     insert_lines(&mut tx, s.id, id, &lines).await?;
     tx.commit().await?;
-    quotes_get(ctx, &Parsed { cmd: p.cmd, positional: vec![id.to_string()], opts: Default::default() }).await
+    let v = quotes_get(ctx, &Parsed { cmd: p.cmd, positional: vec![id.to_string()], opts: Default::default() }).await?;
+    Ok(with_not_set(v, p, &["notes", "discount"]))
 }
 
 async fn quotes_update(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
@@ -861,20 +884,20 @@ async fn quotes_pdf(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
     let id = id_arg(p)?;
     quote_service(ctx, id).await?;
     let (doc, _) = load_doc(ctx.st, id).await?.ok_or_else(|| CliError::new("quote not found"))?;
-    let token = ctx.st.crypto.sign_link("pdf", id, 15 * 60);
-    Ok(json!({"download_url": format!("{}/d/{}", ctx.st.config.base_url, token), "valid_minutes": 15, "file_name": doc.file_name(), "note": "Give this link to the user; it expires in 15 minutes."}))
+    let (code, _) = links::create(&ctx.st.pool, "pdf", id, Duration::minutes(15), &ctx.email).await?;
+    Ok(json!({"download_url": format!("{}/d/{}", ctx.st.config.base_url, code), "valid_minutes": 15, "file_name": doc.file_name(), "note": "Give this link to the user exactly as it is; it expires in 15 minutes."}))
 }
 
 async fn quotes_share(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
     let id = id_arg(p)?;
+    let ttl = links::ttl_from(num_opt(p, "days")?, num_opt(p, "hours")?, Duration::days(30)).map_err(CliError::new)?;
     quote_service(ctx, id).await?;
     let (doc, _) = load_doc(ctx.st, id).await?.ok_or_else(|| CliError::new("quote not found"))?;
     let payload = ctx.st.crypto.encrypt(&serde_json::to_vec(&doc).map_err(|e| CliError::new(e.to_string()))?)?;
     let snap: Uuid = sqlx::query_scalar("INSERT INTO share_snapshots (payload_enc, created_by) VALUES ($1, $2) RETURNING id").bind(payload).bind(&ctx.email).fetch_one(&ctx.st.pool).await?;
-    let ttl = 30 * 24 * 3600;
-    let token = ctx.st.crypto.sign_link("share", snap, ttl);
-    let expires = (chrono::Utc::now() + chrono::Duration::seconds(ttl)).to_rfc3339_opts(SecondsFormat::Secs, true);
-    Ok(json!({"share_url": format!("{}/s/{}", ctx.st.config.base_url, token), "valid_days": 30, "expires_at": expires, "note": "This link shows a frozen copy of the quote as it is now; later edits are not reflected. It cannot be revoked and stays valid until it expires."}))
+    let (code, expires) = links::create(&ctx.st.pool, "share", snap, ttl, &ctx.email).await?;
+    let expires = expires.to_rfc3339_opts(SecondsFormat::Secs, true);
+    Ok(json!({"share_url": format!("{}/s/{}", ctx.st.config.base_url, code), "valid_hours": ttl.num_hours(), "expires_at": expires, "note": "Give this link to the user exactly as it is. It shows a frozen copy of the quote as it is now; later edits are not reflected. It cannot be revoked and stays valid until it expires."}))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -882,8 +905,8 @@ async fn quotes_share(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
 
 async fn upload_link(ctx: &Ctx<'_>, p: &Parsed, kind: &'static str) -> R<Value> {
     let s = resolve_service(ctx, p).await?;
-    let token = ctx.st.crypto.sign_link(kind, s.id, 15 * 60);
-    Ok(json!({"upload_url": format!("{}/upload/{}", ctx.st.config.base_url, token), "valid_minutes": 15, "service": s.name, "note": format!("Give this link to the user. They open it on a phone (camera) or computer (file) to upload the {kind}. It expires in 15 minutes.")}))
+    let (code, _) = links::create(&ctx.st.pool, kind, s.id, Duration::minutes(15), &ctx.email).await?;
+    Ok(json!({"upload_url": format!("{}/upload/{}", ctx.st.config.base_url, code), "valid_minutes": 15, "service": s.name, "note": format!("Give this link to the user exactly as it is. They open it on a phone (camera) or computer (file) to upload the {kind}. It expires in 15 minutes.")}))
 }
 
 async fn image_delete(ctx: &Ctx<'_>, p: &Parsed, table: &'static str, what: &str) -> R<Value> {
@@ -941,6 +964,14 @@ pub async fn dispatch(ctx: &Ctx<'_>, p: &Parsed) -> R<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn not_set_lists_only_missing_optional_fields() {
+        let p = crate::cli::parse::parse("customers create --name Ion --phone 0722 --email \"\"").unwrap();
+        let v = with_not_set(json!({"id": 1}), &p, &["phone", "email", "address"]);
+        assert_eq!(v["not_set"], json!(["email", "address"]));
+        assert_eq!(v["id"], 1);
+    }
 
     #[test]
     fn parses_booleans() {

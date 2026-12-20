@@ -1,6 +1,6 @@
 //! Small shared helpers.
 
-use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
+use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 
 pub fn b64(data: &[u8]) -> String {
@@ -9,14 +9,6 @@ pub fn b64(data: &[u8]) -> String {
 
 pub fn b64_decode(s: &str) -> anyhow::Result<Vec<u8>> {
     Ok(STANDARD.decode(s.trim())?)
-}
-
-pub fn b64url(data: &[u8]) -> String {
-    URL_SAFE_NO_PAD.encode(data)
-}
-
-pub fn b64url_decode(s: &str) -> anyhow::Result<Vec<u8>> {
-    Ok(URL_SAFE_NO_PAD.decode(s.trim())?)
 }
 
 /// Random bytes taken from v4 UUIDs (the OS random source).
@@ -31,10 +23,6 @@ pub fn random_bytes<const N: usize>() -> [u8; N] {
         filled += take;
     }
     out
-}
-
-pub fn now_unix() -> i64 {
-    chrono::Utc::now().timestamp()
 }
 
 /// Lowercases and trims an email address.
@@ -55,7 +43,6 @@ mod tests {
     fn base64_roundtrip() {
         let data = b"perampa\x00\xff";
         assert_eq!(b64_decode(&b64(data)).unwrap(), data);
-        assert_eq!(b64url_decode(&b64url(data)).unwrap(), data);
     }
 
     #[test]
