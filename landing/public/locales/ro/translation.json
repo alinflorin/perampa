@@ -167,7 +167,7 @@
     },
     "u6": "Vreau să adaug logo-ul service-ului meu",
     "a6": "Deschide linkul de pe telefon și fă o poză logo-ului, sau alege un fișier. Linkul e valabil 15 minute.",
-    "u7": "Gata, l-am încărcat. Adaugă-l și pe colegul meu, coleg@service.ro, în service",
+    "u7": "Perfect. Adaugă-l și pe colegul meu, coleg@service.ro, în service",
     "a7": "Gata: coleg@service.ro e acum membru al service-ului. Are acces imediat ce se autentifică cu acest email.",
     "u8": "Dă-mi numărul de telefon al lui Popescu Ionel",
     "a8": "Iată datele lui Popescu Ionel:",
@@ -181,6 +181,11 @@
     "contact": {
       "name": "Popescu Ionel",
       "phone": "0721 555 019"
+    },
+    "g1": "Am ales logo-ul din galerie și l-am încărcat",
+    "gallery": {
+      "file": "Galerie · logo.png",
+      "done": "Încărcat"
     }
   },
   "footer": {

@@ -24,6 +24,8 @@ describe('phone demo', () => {
     expect(screen.getByText('Ieri ai scos 4 devize:')).toBeInTheDocument()
     expect(screen.getByText(/perampa · logo upload-link/)).toBeInTheDocument()
     expect(screen.getByText(/\/upload\/k7q2m9x4tz/)).toBeInTheDocument()
+    expect(screen.getByText(/Am ales logo-ul din galerie/)).toBeInTheDocument()
+    expect(screen.getByText('Galerie · logo.png')).toBeInTheDocument()
     expect(screen.getByText(/perampa · members add/)).toBeInTheDocument()
     expect(screen.getAllByText(/coleg@service\.ro/).length).toBeGreaterThan(0)
     expect(screen.getByText('Iată datele lui Popescu Ionel:')).toBeInTheDocument()
