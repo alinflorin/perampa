@@ -1,22 +1,17 @@
-import { ArrowUp, Check, FileText, Wrench, Link2, Phone, RotateCcw, Sparkles, Upload, UserPlus } from 'lucide-react'
+import { ArrowUp, Check, FileText, Link2, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { CopyField } from '@/components/CopyField'
 import { Button } from '@/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getBaseUrl } from '@/lib/base-url'
 
-type Card = 'quote' | 'pdf' | 'link' | 'list' | 'gallery' | 'upload' | 'member' | 'contact'
+type Card = 'quote' | 'pdf' | 'link' | 'list' | 'contact'
 export type Step =
-  | { who: 'user'; key: 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'u7' | 'u8' | 'g1'; card?: Card }
-  | { who: 'agent'; key: 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8'; tools?: string[]; card?: Card }
+  | { who: 'user'; key: 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u8'; card?: Card }
+  | { who: 'agent'; key: 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a8'; tools?: string[]; card?: Card }
 
 /** The conversation, in order. Texts live in the translations under "demo". */
 export const SCRIPT: Step[] = [
-  { who: 'user', key: 'u6' },
-  { who: 'agent', key: 'a6', tools: ['logo upload-link'], card: 'upload' },
-  { who: 'user', key: 'g1', card: 'gallery' },
-  { who: 'user', key: 'u7' },
-  { who: 'agent', key: 'a7', tools: ['members add'], card: 'member' },
   { who: 'user', key: 'u1' },
   { who: 'agent', key: 'a1' },
   { who: 'user', key: 'u2' },
@@ -80,42 +75,6 @@ function CardView({ card }: { card: Card }) {
       </div>
     )
   }
-  if (card === 'gallery') {
-    const tones = ['bg-muted', 'bg-accent/30', 'bg-muted', 'bg-accent/20', 'bg-primary/15', 'bg-muted']
-    return (
-      <div className={box + ' text-foreground'}>
-        <div className="grid grid-cols-3 gap-1" aria-hidden>
-          {tones.map((tone, i) => (
-            <span key={i} className={'relative flex aspect-square items-center justify-center rounded-md ' + tone + (i === 4 ? ' ring-2 ring-primary' : '')}>
-              {i === 4 && <Wrench className="size-4 text-accent-text" />}
-              {i === 4 && <Check className="absolute right-0.5 top-0.5 size-3 rounded-full bg-primary p-0.5 text-primary-foreground" />}
-            </span>
-          ))}
-        </div>
-        <p className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground">
-          <span>{t('demo.gallery.file')}</span>
-          <span className="inline-flex items-center gap-1 text-foreground"><Check className="size-3 text-accent-text" />{t('demo.gallery.done')}</span>
-        </p>
-      </div>
-    )
-  }
-  if (card === 'upload') {
-    const host = getBaseUrl().replace(/^https?:\/\//, '')
-    return (
-      <div className={box}>
-        <p className="mb-1 flex items-center gap-1.5 font-bold"><Upload className="size-3.5 text-accent-text" aria-hidden />{t('demo.upload.title')}</p>
-        <p className="break-all font-mono text-[10px]">{host}/upload/k7q2m9x4tz</p>
-        <p className="text-muted-foreground">{t('demo.upload.meta')}</p>
-      </div>
-    )
-  }
-  if (card === 'member')
-    return (
-      <div className={box + ' flex items-center gap-2'}>
-        <UserPlus className="size-6 shrink-0 text-accent-text" aria-hidden />
-        <span className="min-w-0"><span className="block break-all font-semibold">coleg@service.ro</span><span className="text-muted-foreground">{t('demo.member.role')}</span></span>
-      </div>
-    )
   if (card === 'contact')
     return (
       <div className={box + ' flex items-center gap-2'}>
