@@ -7,22 +7,22 @@ import { useRomanian } from '@/test/helpers'
 useRomanian()
 
 describe('landing page', () => {
-  it('shows the MCP URL with a copy button', async () => {
+  it('shows the address with a copy button', async () => {
     const user = userEvent.setup()
     render(<App path="/" />)
     const origin = window.location.origin
     expect(screen.getAllByText(origin).length).toBeGreaterThan(0)
-    await user.click(screen.getByRole('button', { name: /Copiază URL-ul conectorului/ }))
+    await user.click(screen.getAllByRole('button', { name: /Copiază adresa perampa/ })[0])
     expect(await navigator.clipboard.readText()).toBe(origin)
   })
 
   it('has copy buttons for the install prompt, system prompt and llms.txt', async () => {
     const user = userEvent.setup()
     render(<App path="/" />)
-    await user.click(screen.getByRole('button', { name: /promptul de instalare/ }))
+    await user.click(screen.getByRole('button', { name: /mesajul de instalare/ }))
     expect(await navigator.clipboard.readText()).toContain(window.location.origin)
-    await user.click(screen.getByRole('button', { name: /linia de system prompt/ }))
-    expect(await navigator.clipboard.readText()).toContain('conectorul perampa')
+    await user.click(screen.getByRole('button', { name: /rândul pentru instrucțiuni/ }))
+    expect(await navigator.clipboard.readText()).toContain('folosește perampa')
     await user.click(screen.getByRole('button', { name: /llms\.txt/ }))
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/llms.txt`)
   })
@@ -49,9 +49,9 @@ describe('landing page', () => {
   it('switches language between Romanian and English', async () => {
     const user = userEvent.setup()
     render(<App path="/" />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hârtiile service-ului')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI la tine în service')
     await user.click(screen.getByRole('radio', { name: 'English' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Run your garage paperwork')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI in your garage')
     expect(document.documentElement.lang).toBe('en')
     expect(screen.getByRole('link', { name: 'Terms of Service' })).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Română' }))

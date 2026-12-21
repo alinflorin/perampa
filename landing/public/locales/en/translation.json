@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "perampa – MCP server for car repair shops",
-    "description": "perampa is an MCP connector for car repair shops: customers, cars and repair quotes, straight from the AI assistant you already use."
+    "title": "perampa – AI in your garage",
+    "description": "perampa lets you keep your shop's customers, cars and repair quotes inside a chat with the AI assistant you already use: ChatGPT, Claude or Gemini."
   },
   "nav": {
     "home": "perampa home",
@@ -18,60 +18,62 @@
     }
   },
   "hero": {
-    "eyebrow": "MCP connector for car repair shops",
-    "title": "Run your garage paperwork by talking.",
-    "subtitle": "Customers, cars and repair quotes, kept by the AI assistant you already use. Add one link as a connector, then ask for a quote and get a PDF.",
-    "urlLabel": "Connector URL (MCP)"
+    "eyebrow": "For car repair shops",
+    "title": "AI in your garage",
+    "subtitle": "You fix cars. Your assistant handles the paperwork.",
+    "urlLabel": "perampa address (paste it into your assistant)",
+    "accounts": "No new account: sign in with Google, Microsoft, Claude, Facebook or GitHub.",
+    "cta": "Try it now"
   },
   "tabs": {
     "label": "Choose your assistant",
-    "title": "Add it to your assistant",
+    "title": "Connect it to your assistant",
     "gemini": {
       "name": "Gemini",
       "steps": [
         "Open Gemini, then Customize in the left menu and the Connectors tab.",
-        "Click + Custom, paste the URL above in “MCP Server URL” and click Next.",
-        "Sign in or create a free perampa account."
+        "Click + Custom, paste the address above in “MCP Server URL” and click Next.",
+        "Sign in with an account you already have: Google, Microsoft, Claude, Facebook or GitHub. No new account needed."
       ]
     },
     "chatgpt": {
       "name": "ChatGPT",
       "steps": [
         "Open ChatGPT, then Plugins in the left menu.",
-        "Click Add, then Add custom MCP server. Name it perampa, paste the URL above under Connection (Server URL), keep Authentication on OAuth, tick “I understand and want to continue” and click Create as a plugin.",
-        "Sign in or create a free perampa account."
+        "Click Add, then Add custom MCP server. Name it perampa, paste the address above under Connection (Server URL), keep Authentication on OAuth, tick “I understand and want to continue” and click Create as a plugin.",
+        "Sign in with an account you already have: Google, Microsoft, Claude, Facebook or GitHub. No new account needed."
       ]
     },
     "claude": {
       "name": "Claude",
       "steps": [
         "Open Claude, then Plugins in the left menu.",
-        "Click Add (top right), then Add custom connector, paste the URL above and click Continue.",
-        "Sign in or create a free perampa account."
+        "Click Add (top right), then Add custom connector, paste the address above and click Continue.",
+        "Sign in with an account you already have: Google, Microsoft, Claude, Facebook or GitHub. No new account needed."
       ]
     },
     "muse": {
       "name": "Muse",
       "steps": [
         "Open a chat with Muse.",
-        "Paste the URL above and ask Muse to add it as a connector.",
-        "Sign in or create a free perampa account."
+        "Paste the address above and ask Muse to add it.",
+        "Sign in with an account you already have: Google, Microsoft, Claude, Facebook or GitHub. No new account needed."
       ]
     }
   },
   "prompt": {
     "title": "Or let your assistant do it",
-    "hint": "For assistants that can install connectors themselves: paste this into the chat.",
+    "hint": "If your assistant can connect by itself: copy this message and paste it into the chat.",
     "text": "Add this MCP server as a connector: {{url}} . It is called perampa and it manages customers, cars and repair quotes for a car repair shop. Sign in when asked."
   },
   "system": {
-    "title": "Make it automatic",
-    "hint": "Add this line to your assistant's system prompt or custom instructions.",
-    "text": "For everything related to my car repair service (customers, cars, quotes), use the perampa connector."
+    "title": "Make it listen every time",
+    "hint": "So the assistant uses perampa without being asked, paste this line into its settings, under “custom instructions”.",
+    "text": "For everything related to my car repair service (customers, cars, quotes), use perampa."
   },
   "llms": {
     "link": "llms.txt",
-    "hint": "For AI agents"
+    "hint": "For AI assistants"
   },
   "copy": {
     "copy": "Copy",
@@ -79,17 +81,17 @@
     "failed": "Copy failed",
     "label": "Copy {{what}}",
     "done": "{{what}} copied",
-    "whatUrl": "the connector URL",
-    "whatPrompt": "the install prompt",
-    "whatSystem": "the system prompt line",
+    "whatUrl": "the perampa address",
+    "whatPrompt": "the install message",
+    "whatSystem": "the instructions line",
     "whatLlms": "the llms.txt link",
     "whatSnippet": "the text"
   },
   "demo": {
-    "label": "Animated example: a repair shop owner asks an AI agent for a quote. The agent creates the customer, the car and the quote, returns a PDF and a link for the customer, lists recent quotes and finds a phone number any time.",
-    "agent": "Agent",
+    "label": "Animated example: a repair shop owner asks an AI assistant for a quote. The assistant creates the customer, the car and the quote, returns a PDF and a link for the customer, lists recent quotes and finds a phone number any time.",
+    "agent": "Assistant",
     "placeholder": "Message",
-    "typing": "Agent is typing",
+    "typing": "Assistant is typing",
     "u1": "Make a quote for a Dacia Logan 2015, B 123 ABC, 182,000 km: oil change, 4.5 l of 5W-30 oil at 38 lei, an oil filter at 45 lei and 1 hour of labour at 150 lei",
     "a1": "Is this a new customer? If so, send me their details and the car's VIN.",
     "u2": "Yes, new. Marian Ionescu, phone 0722 123 456. VIN UU1LSDADH5X123456",
@@ -133,7 +135,7 @@
     },
     "cta": {
       "title": "Ready for your own garage?",
-      "text": "Add this link as a custom connector in Claude, ChatGPT or Gemini. It takes a minute.",
+      "text": "Connect the address to Claude, ChatGPT or Gemini. It takes a minute.",
       "steps": "See the steps",
       "replay": "Replay"
     },
@@ -303,5 +305,51 @@
         ]
       }
     ]
+  },
+  "features": {
+    "items": [
+      {
+        "title": "Quotes in seconds",
+        "text": "Say what you repaired and the quote is ready."
+      },
+      {
+        "title": "Your whole shop in one place",
+        "text": "Customers, cars and history, with no notebooks and no spreadsheets."
+      },
+      {
+        "title": "Look like a bigger company",
+        "text": "Clean quotes with your logo and stamp."
+      }
+    ]
+  },
+  "install": {
+    "title": "How to start",
+    "copyTitle": "Copy the address",
+    "copyHint": "This is the address your assistant connects to.",
+    "pasteHint": "Pick the assistant you use and follow the steps."
+  },
+  "advanced": {
+    "title": "Advanced settings",
+    "hint": "For those who want more: automatic setup and using it without asking each time."
+  },
+  "trust": {
+    "items": [
+      {
+        "title": "Your data stays yours",
+        "text": "Customers, cars and quotes belong to your shop."
+      },
+      {
+        "title": "Sensitive data encrypted",
+        "text": "The personal ID number, stamp and logo are encrypted before they are saved."
+      },
+      {
+        "title": "No tracking",
+        "text": "No analytics, and we do not track visitors of this page."
+      }
+    ]
+  },
+  "final": {
+    "title": "Ready to try it?",
+    "text": "Copy the address and connect it to your assistant. It takes a minute."
   }
 }

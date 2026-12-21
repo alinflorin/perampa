@@ -31,7 +31,6 @@ export default function App({ path }: { path?: string }) {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <div className="backdrop" aria-hidden />
       <TopBar />
       {page === 'home' ? <LandingPage /> : <LegalPage doc={page} />}
       <Footer />

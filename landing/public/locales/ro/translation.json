@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "perampa – server MCP pentru service-uri auto",
-    "description": "perampa este un conector MCP pentru service-uri auto: clienți, mașini și devize direct din asistentul AI pe care îl folosești deja."
+    "title": "perampa – AI la tine în service",
+    "description": "perampa te ajută să ții clienții, mașinile și devizele service-ului într-o conversație cu asistentul AI pe care îl folosești deja: ChatGPT, Claude sau Gemini."
   },
   "nav": {
     "home": "Acasă perampa",
@@ -18,60 +18,62 @@
     }
   },
   "hero": {
-    "eyebrow": "Conector MCP pentru service-uri auto",
-    "title": "Hârtiile service-ului, rezolvate prin conversație.",
-    "subtitle": "Clienți, mașini și devize de reparație, ținute de asistentul AI pe care îl folosești deja. Adaugi un singur link ca conector, apoi ceri un deviz și primești PDF-ul.",
-    "urlLabel": "URL conector (MCP)"
+    "eyebrow": "Pentru service-uri auto",
+    "title": "AI la tine în service",
+    "subtitle": "Tu repari mașini. Asistentul tău se ocupă de hârtii.",
+    "urlLabel": "Adresa perampa (o lipești în asistent)",
+    "accounts": "Fără cont nou: intri cu Google, Microsoft, Claude, Facebook sau GitHub.",
+    "cta": "Încearcă acum"
   },
   "tabs": {
     "label": "Alege asistentul",
-    "title": "Adaugă-l în asistentul tău",
+    "title": "Leagă-l de asistentul tău",
     "gemini": {
       "name": "Gemini",
       "steps": [
         "Deschide Gemini, apoi Customize în meniul din stânga și fila Connectors.",
-        "Apasă + Custom, lipește URL-ul de mai sus în „MCP Server URL” și apasă Next.",
-        "Autentifică-te sau creează-ți un cont gratuit perampa."
+        "Apasă + Custom, lipește adresa de mai sus în câmpul „MCP Server URL” și apasă Next.",
+        "Intră cu un cont pe care îl ai deja: Google, Microsoft, Claude, Facebook sau GitHub. Nu faci cont nou."
       ]
     },
     "chatgpt": {
       "name": "ChatGPT",
       "steps": [
         "Deschide ChatGPT, apoi Plugins în meniul din stânga.",
-        "Apasă Add, apoi Add custom MCP server. Numește-l perampa, lipește URL-ul de mai sus la Connection (Server URL), lasă Authentication pe OAuth, bifează „I understand and want to continue” și apasă Create as a plugin.",
-        "Autentifică-te sau creează-ți un cont gratuit perampa."
+        "Apasă Add, apoi Add custom MCP server. Dă-i numele perampa, lipește adresa de mai sus la Connection (Server URL), lasă Authentication pe OAuth, bifează „I understand and want to continue” și apasă Create as a plugin.",
+        "Intră cu un cont pe care îl ai deja: Google, Microsoft, Claude, Facebook sau GitHub. Nu faci cont nou."
       ]
     },
     "claude": {
       "name": "Claude",
       "steps": [
         "Deschide Claude, apoi Plugins în meniul din stânga.",
-        "Apasă Add (sus dreapta), apoi Add custom connector, lipește URL-ul de mai sus și apasă Continue.",
-        "Autentifică-te sau creează-ți un cont gratuit perampa."
+        "Apasă Add (sus dreapta), apoi Add custom connector, lipește adresa de mai sus și apasă Continue.",
+        "Intră cu un cont pe care îl ai deja: Google, Microsoft, Claude, Facebook sau GitHub. Nu faci cont nou."
       ]
     },
     "muse": {
       "name": "Muse",
       "steps": [
         "Deschide o conversație cu Muse.",
-        "Lipește URL-ul de mai sus și roagă-l pe Muse să-l adauge ca conector.",
-        "Autentifică-te sau creează-ți un cont gratuit perampa."
+        "Lipește adresa de mai sus și roagă-l pe Muse să o adauge.",
+        "Intră cu un cont pe care îl ai deja: Google, Microsoft, Claude, Facebook sau GitHub. Nu faci cont nou."
       ]
     }
   },
   "prompt": {
     "title": "Sau lasă asistentul să o facă",
-    "hint": "Pentru asistenții care își pot instala singuri conectori: lipește asta în conversație.",
+    "hint": "Dacă asistentul tău se poate lega singur: copiază mesajul și lipește-l în conversație.",
     "text": "Adaugă acest server MCP ca conector: {{url}} . Se numește perampa și gestionează clienți, mașini și devize de reparație pentru un service auto. Autentifică-te când ți se cere."
   },
   "system": {
-    "title": "Fă-l automat",
-    "hint": "Adaugă această linie în system prompt-ul sau în instrucțiunile personalizate ale asistentului.",
-    "text": "Pentru tot ce ține de service-ul meu auto (clienți, mașini, devize), folosește conectorul perampa."
+    "title": "Fă-l să te asculte mereu",
+    "hint": "Ca asistentul să folosească perampa fără să-i ceri de fiecare dată, lipește rândul ăsta în setările lui, la „instrucțiuni personalizate”.",
+    "text": "Pentru tot ce ține de service-ul meu auto (clienți, mașini, devize), folosește perampa."
   },
   "llms": {
     "link": "llms.txt",
-    "hint": "Pentru agenți AI"
+    "hint": "Pentru asistenți AI"
   },
   "copy": {
     "copy": "Copiază",
@@ -79,17 +81,17 @@
     "failed": "Copierea a eșuat",
     "label": "Copiază {{what}}",
     "done": "{{what}}: copiat",
-    "whatUrl": "URL-ul conectorului",
-    "whatPrompt": "promptul de instalare",
-    "whatSystem": "linia de system prompt",
+    "whatUrl": "adresa perampa",
+    "whatPrompt": "mesajul de instalare",
+    "whatSystem": "rândul pentru instrucțiuni",
     "whatLlms": "linkul llms.txt",
     "whatSnippet": "textul"
   },
   "demo": {
-    "label": "Exemplu animat: proprietarul unui service cere un deviz unui agent AI. Agentul creează clientul, mașina și devizul, returnează un PDF și un link pentru client, listează devizele recente și găsește oricând un număr de telefon.",
-    "agent": "Agent",
+    "label": "Exemplu animat: proprietarul unui service cere un deviz unui asistent AI. Asistentul creează clientul, mașina și devizul, returnează un PDF și un link pentru client, listează devizele recente și găsește oricând un număr de telefon.",
+    "agent": "Asistent",
     "placeholder": "Mesaj",
-    "typing": "Agentul scrie",
+    "typing": "Asistentul scrie",
     "u1": "Fă un deviz pentru o Dacia Logan 2015, B 123 ABC, 182.000 km: schimb de ulei, 4,5 l ulei 5W-30 la 38 lei, un filtru de ulei la 45 lei și o oră de manoperă la 150 lei",
     "a1": "E un client nou? Dacă da, trimite-mi datele lui și VIN-ul mașinii.",
     "u2": "Da, nou. Marian Ionescu, telefon 0722 123 456. VIN UU1LSDADH5X123456",
@@ -133,7 +135,7 @@
     },
     "cta": {
       "title": "Gata pentru service-ul tău?",
-      "text": "Adaugă linkul ca conector personalizat în Claude, ChatGPT sau Gemini. Durează un minut.",
+      "text": "Leagă adresa de Claude, ChatGPT sau Gemini. Durează un minut.",
       "steps": "Vezi pașii",
       "replay": "Din nou"
     },
@@ -303,5 +305,51 @@
         ]
       }
     ]
+  },
+  "features": {
+    "items": [
+      {
+        "title": "Devizul, în câteva secunde",
+        "text": "Spui ce ai reparat și devizul e gata."
+      },
+      {
+        "title": "Tot service-ul, într-un singur loc",
+        "text": "Clienți, mașini și istoric, fără caiete și fără Excel."
+      },
+      {
+        "title": "Arăți ca o firmă mare",
+        "text": "Devize curate, cu logo-ul și ștampila ta."
+      }
+    ]
+  },
+  "install": {
+    "title": "Cum începi",
+    "copyTitle": "Copiază adresa",
+    "copyHint": "Este adresa la care se leagă asistentul tău.",
+    "pasteHint": "Alege asistentul pe care îl folosești și urmează pașii."
+  },
+  "advanced": {
+    "title": "Setări avansate",
+    "hint": "Pentru cine vrea mai mult: instalare automată și folosire fără să mai ceri."
+  },
+  "trust": {
+    "items": [
+      {
+        "title": "Datele rămân ale tale",
+        "text": "Clienții, mașinile și devizele sunt ale service-ului tău."
+      },
+      {
+        "title": "Date sensibile criptate",
+        "text": "CNP-ul, ștampila și logo-ul sunt criptate înainte de a fi salvate."
+      },
+      {
+        "title": "Fără urmărire",
+        "text": "Nu folosim analytics și nu urmărim vizitatorii paginii."
+      }
+    ]
+  },
+  "final": {
+    "title": "Gata să încerci?",
+    "text": "Copiază adresa și legă-o de asistentul tău. Durează un minut."
   }
 }

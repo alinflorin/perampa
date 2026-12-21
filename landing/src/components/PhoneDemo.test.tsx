@@ -31,7 +31,7 @@ describe('phone demo', () => {
     expect(screen.getByText('442,86 lei')).toBeInTheDocument()
     expect(screen.getByText(/DEV 005_Marian Ionescu/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Vezi pașii' })).toHaveAttribute('href', '#install')
-    expect(screen.getByRole('button', { name: /Copiază URL-ul conectorului/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Copiază adresa perampa/ })).toBeInTheDocument()
   })
 
   it('plays the messages one after another', async () => {

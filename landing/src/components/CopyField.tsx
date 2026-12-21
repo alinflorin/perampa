@@ -13,7 +13,7 @@ export function CopyField({ value, what, variant = 'line', className }: Props) {
   return (
     <div
       className={cn(
-        'group flex gap-2 rounded-md border bg-card px-3 py-2 transition-shadow focus-within:shadow-[0_0_0_3px_var(--glow)] hover:shadow-[0_0_0_3px_var(--glow)]',
+        'group flex gap-2 border-b-2 border-foreground/25 bg-transparent py-2 transition-colors focus-within:border-primary hover:border-primary',
         variant === 'line' ? 'items-center' : 'items-start',
         className,
       )}
