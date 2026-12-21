@@ -11,8 +11,8 @@ export function LandingPage() {
   const url = getBaseUrl()
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] content-center gap-x-10 gap-y-8 px-5 py-6 sm:px-8 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-y-6">
-      <section className="rise flex flex-col justify-center gap-5 xl:col-start-1 xl:row-start-1" style={{ '--i': 0 } as React.CSSProperties}>
+    <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] content-center gap-x-10 gap-y-8 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-y-6">
+      <section className="rise flex flex-col justify-center gap-5 lg:col-start-1 lg:row-start-1 xl:self-center" style={{ '--i': 0 } as React.CSSProperties}>
         <p className="inline-flex w-fit items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-text">
           <span className="relative flex size-2">
             <span className="ping-soft absolute inset-0 rounded-full bg-primary" />
@@ -32,14 +32,14 @@ export function LandingPage() {
         </div>
       </section>
 
-      <div className="rise xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center" style={{ '--i': 1 } as React.CSSProperties}>
+      <div className="rise lg:sticky lg:top-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 xl:static xl:row-span-2 xl:self-center" style={{ '--i': 1 } as React.CSSProperties}>
         <PhoneDemo />
       </div>
 
       <section
         id="install"
         aria-label={t('tabs.title')}
-        className="rise scroll-mt-4 xl:col-start-3 xl:row-start-1 xl:self-center rounded-lg border bg-card p-4 shadow-[0_20px_60px_-30px_var(--glow)] backdrop-blur sm:p-5"
+        className="rise scroll-mt-4 lg:col-start-1 lg:row-start-2 xl:col-start-3 xl:row-start-1 xl:self-center rounded-lg border bg-card p-4 shadow-[0_20px_60px_-30px_var(--glow)] backdrop-blur sm:p-5"
         style={{ '--i': 2 } as React.CSSProperties}
       >
         <h2 className="mb-3 text-lg font-bold tracking-tight">{t('tabs.title')}</h2>
@@ -68,13 +68,13 @@ export function LandingPage() {
         </Tabs>
       </section>
 
-      <section className="rise flex flex-col gap-2 xl:col-start-1 xl:row-start-2" style={{ '--i': 3 } as React.CSSProperties}>
+      <section className="rise flex flex-col gap-2 lg:col-start-1 lg:row-start-3 xl:row-start-2" style={{ '--i': 3 } as React.CSSProperties}>
         <h2 className="text-base font-bold tracking-tight">{t('prompt.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('prompt.hint')}</p>
         <CopyField variant="block" value={t('prompt.text', { url })} what={t('copy.whatPrompt')} />
       </section>
 
-      <section className="rise flex flex-col gap-2 xl:col-start-3 xl:row-start-2" style={{ '--i': 4 } as React.CSSProperties}>
+      <section className="rise flex flex-col gap-2 lg:col-start-1 lg:row-start-4 xl:col-start-3 xl:row-start-2" style={{ '--i': 4 } as React.CSSProperties}>
         <h2 className="text-base font-bold tracking-tight">{t('system.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('system.hint')}</p>
         <CopyField variant="block" value={t('system.text')} what={t('copy.whatSystem')} />

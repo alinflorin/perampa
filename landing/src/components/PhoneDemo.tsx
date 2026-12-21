@@ -192,7 +192,7 @@ export function PhoneDemo() {
   }, [shown, thinking, cta])
 
   return (
-    <div className="relative mx-auto aspect-[9/18.5] w-full max-w-md shrink-0 xl:h-[min(35rem,calc(100dvh-10rem))] xl:min-h-[28rem] xl:w-auto xl:max-w-none rounded-[2.4rem] border-[6px] border-foreground/85 bg-background shadow-[0_30px_80px_-30px_var(--glow)] dark:border-foreground/30">
+    <div className="relative mx-auto aspect-[9/18.5] w-full max-w-[19rem] min-w-0 shrink-0 sm:max-w-[21rem] [--ph:min(35rem,calc(100dvh-10rem))] lg:h-[max(var(--ph),28rem)] lg:w-[calc(max(var(--ph),28rem)*9/18.5)] lg:max-w-none rounded-[2.4rem] border-[6px] border-foreground/85 bg-background shadow-[0_30px_80px_-30px_var(--glow)] dark:border-foreground/30">
       <div className="pointer-events-none absolute left-1/2 top-2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-foreground/85 dark:bg-foreground/30" aria-hidden />
       <div className="relative h-full overflow-hidden rounded-[1.9rem]">
         <div role="img" aria-label={t('demo.label')} className="flex h-full flex-col">
@@ -202,7 +202,7 @@ export function PhoneDemo() {
           </header>
           <div
             ref={scroller}
-            className={'flex flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2.5 py-3 [scrollbar-width:none] ' + (cta ? 'pb-52' : '')}
+            className={'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2.5 py-3 [scrollbar-width:none] ' + (cta ? 'pb-52' : '')}
           >
             {SCRIPT.slice(0, shown).map((s) => <Bubble key={s.key} step={s} />)}
             {thinking && (
