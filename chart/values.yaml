@@ -60,7 +60,7 @@ rauthy:
   # placeholders in values-<env>.yaml filled from GitHub secrets at deploy time. Local: values-local.yaml.
   # Use one OAuth client per environment; its redirect URI is https://<host>/auth/v1/providers/callback.
   socialProviders:
-    image: alpine:3.22
+    image: alpine:3.25
     resources: {}
     google:
       clientId: ""
